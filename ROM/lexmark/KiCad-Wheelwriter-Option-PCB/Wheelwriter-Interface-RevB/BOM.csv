@@ -1,0 +1,13 @@
+References,Quantity,Value,Footprint,Manufacturer,MPN,Source / Datasheet,Notes
+"J1, J2, J3, J4",4,39-53-2224,Library:Molex_39532224_22P,Molex,39-53-2224,https://www.molex.com/en-us/products/part-detail/39532224,
+U1,1,RP2350B-Plus-W,Library:Waveshare_RP2350B_Plus_W_Socket,Waveshare,RP2350B-Plus-W,https://www.waveshare.com/wiki/RP2350B-Plus-W,"Already owned, per user. Includes GPIO23 status LED, BOOT and RESET."
+U2,1,SN74LVC4245APWR,Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm,Texas Instruments,SN74LVC4245APWR,https://www.ti.com/lit/ds/symlink/sn74lvc4245a.pdf,
+"U3, U4",2,SN74LVC245APW,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,Texas Instruments,SN74LVC245APW,https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf,APW instead of APWR changes tube/reel packaging only; same TSSOP-20 device.
+J5,1,ANALYZER 3V3,Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical,Samtec,TSW-113-07-G-D,,"Male header: use existing stock; 2x13, 2.54mm."
+D1,1,SS14,Diode_SMD:D_SMA,Vishay,SS14-E3/61T,,
+"R1, R2",2,10k,Resistor_SMD:R_0603_1608Metric,Yageo,RC0603FR-0710KL,,
+"C1, C2, C3, C4, C5",5,100nF,Capacitor_SMD:C_0603_1608Metric,KEMET,C0603C104K3RACTU,,Mouser purchasing replacement for obsolete original; identical 100nF/25V/X7R/0603 specifications.
+"C6, C7",2,10uF 16V,Capacitor_SMD:C_0805_2012Metric,Murata,GRM21BR61C106KE15K,,K instead of L changes factory reel packaging only; order cut tape.
+H1,1,4mm ISOLATED,Library:MountingHole_4mm_Isolated,PCB feature,N/A,,4mm unplated mechanical hole; no component to buy
+U1 sockets,2,"1x20 female, 2.54mm",Included in U1 carrier footprint,Samtec,SSW-120-01-G-S,,Fit two sockets to carrier.
+U1 male headers,2,"1x20 male, 2.54mm",Fitted to module,Existing stock,,,Already owned: use existing stock.

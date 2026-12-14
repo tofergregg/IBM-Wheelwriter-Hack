@@ -1,0 +1,207 @@
+; ww_bus.pio - 8088 option-bus interface for the Wheelwriter Interface board.
+;
+; Four state machines, spread over three PIO blocks:
+;
+;   PIO0 SM0  ww_drive   decodes every bus cycle, and on a read of our ROM
+;                        window or our I/O ports drives the byte onto AD0-7.
+;   PIO1 SM0  ww_xcvr    flips the data transceiver's DIR pin (GPIO40). It lives
+;                        in its own PIO block because GPIO40 is outside the
+;                        GPIO0-31 window that PIO0 uses.
+;   PIO2 SM0  ww_lookup  on every bus cycle, turns the address into a pointer
+;                        into a lookup table and hands it to DMA.
+;   PIO2 SM1  ww_write   captures writes the ARM code may care about (the upper
+;                        half of memory and all of I/O space) into a DMA ring.
+;
+; Timing (150 MHz system clock, 6.67 ns per PIO cycle; 5 MHz 8088, 200 ns per
+; T-state). t = 0 is ALE's falling edge, near the end of T1:
+;
+;   ~20 ns   all SMs see ALE low (2-cycle input synchroniser) and sample pins
+;   ~50 ns   ww_lookup pushes the table address; DMA fetches the entry
+;   ~150 ns  entry is waiting in ww_drive's TX FIFO
+;   ~200 ns  ww_drive checks /WR (a fixed delay from ALE, not from the DMA)
+;   ~250 ns  transceiver turned around, AD0-7 driven
+;   ~450 ns  8088 samples the data (start of T4)
+;   ~490 ns  ww_drive releases AD0-7, transceiver back to listen
+;   ~650 ns  next T1 begins
+;
+; The delays below are in PIO cycles and are the knobs to tune at bring-up,
+; once the logic analyser shows the real ALE-to-sample timing.
+
+.pio_version 1
+
+; ---------------------------------------------------------------------------
+; Shared timing constants (PIO cycles at 150 MHz)
+; ---------------------------------------------------------------------------
+.define PUBLIC WR_SETTLE   22   ; wait from decode until /WR is trustworthy
+.define PUBLIC HOLD_LOOPS   6   ; drive time = (HOLD_LOOPS+1) * (HOLD_DELAY+1)
+.define PUBLIC HOLD_DELAY   3   ;   = 28 cycles, about 187 ns
+
+; IRQ flags used between PIO0 and PIO1
+.define PUBLIC IRQ_DRIVE_REQ   0   ; PIO0 -> PIO1 (set in PIO1): turn DIR to drive
+.define PUBLIC IRQ_DRIVE_ACK   1   ; PIO1 -> PIO0 (set in PIO0): DIR is now drive
+.define PUBLIC IRQ_RELEASE     2   ; PIO0 -> PIO1 (set in PIO1): pins released
+
+; ---------------------------------------------------------------------------
+; ww_drive (PIO0 SM0)
+;
+; Pin mapping:  IN base GPIO0 (mov osr, pins sees GPIO0-31)
+;               OUT base GPIO0, 8 pins (AD0-7)
+;               JMP pin GPIO22 (/WR)
+;               OSR shifts right, no autopull
+;
+; Each bus cycle the lookup SM produces exactly one table entry, so this SM
+; must PULL exactly once per cycle, on every path, to stay in step.
+;
+; Table entry (16 bits, replicated into both halves of the FIFO word):
+;   bits 7:0  data byte to drive
+;   bit  8    1 = this address is ours (only checked for I/O cycles; every
+;             entry in the ROM table has it set)
+;
+; The first six words form a jump table for "out pc, 3". The three bits are
+; {IO/M, ALE, A19}; ALE is always 0 here because we sampled after it fell.
+; This program must therefore be loaded at offset 0.
+; ---------------------------------------------------------------------------
+.program ww_drive
+.origin 0
+    jmp skip            ; 0: memory, A19=0: not ours
+    jmp mem_ok          ; 1: memory, A19=1 (and A15-A18=0): our ROM window
+skip:
+    pull                ; 2: drain this cycle's table entry
+    jmp top [31]        ; 3 (delay: ignore ALE ringing, as in ww_lookup)
+    jmp io_ok           ; 4: I/O cycle: the table entry decides
+    jmp skip            ; 5: I/O with A19=1: cannot happen, ignore
+
+.wrap_target
+top:
+    wait 1 gpio 20      ; ALE high: T1 of a new bus cycle
+    wait 0 gpio 20      ; ALE fell: AD0-7 and A8-A19 hold the address
+    mov osr, pins       ; snapshot GPIO0-31
+    out null, 15        ; drop A0-A14
+    out x, 4            ; A15-A18 must all be 0 (memory window and our ports)
+    jmp !x dispatch
+    jmp skip
+dispatch:
+    out pc, 3           ; jump through the table above on {IO/M, ALE, A19}
+
+mem_ok:
+    nop [WR_SETTLE]     ; fixed delay so /WR has settled when we test it
+    pull                ; table entry (DMA finished long ago)
+    out pins, 8         ; latch the byte on AD0-7 (pins are still inputs)
+wr_check:
+    jmp pin drive       ; /WR high: a read, so drive the byte
+    jmp top             ; /WR low: a write; ww_write captures it
+
+io_ok:
+    nop [WR_SETTLE]
+    pull
+    out pins, 8
+    out x, 1            ; bit 8: is this port ours?
+    jmp !x top          ; no: entry already drained, wait for the next cycle
+    jmp wr_check
+
+drive:
+    irq next set IRQ_DRIVE_REQ   ; ask PIO1 to point the transceiver at the bus
+    wait 1 irq IRQ_DRIVE_ACK     ; ...and wait until it has
+    mov pindirs, ~null           ; now drive AD0-7 (no contention possible)
+    set x, HOLD_LOOPS
+hold:
+    jmp x-- hold [HOLD_DELAY]    ; hold through the 8088's sample point
+    mov pindirs, null            ; release AD0-7 first...
+    irq next set IRQ_RELEASE     ; ...then let PIO1 turn the transceiver back
+.wrap
+
+; ---------------------------------------------------------------------------
+; ww_xcvr (PIO1 SM0, PIO1 GPIO base = 16)
+;
+; Pin mapping:  SET base GPIO40 (U2 DIR), 1 pin. Starts high (listen).
+; The ordering guarantees the Pico and the transceiver never both drive the
+; Pico side: DIR flips before the Pico enables its outputs, and the Pico
+; releases its outputs before DIR flips back.
+; ---------------------------------------------------------------------------
+.program ww_xcvr
+.wrap_target
+    wait 1 irq IRQ_DRIVE_REQ       ; set by PIO0
+    set pins, 0                    ; DIR low: Pico side -> bus
+    irq prev set IRQ_DRIVE_ACK     ; tell PIO0 it may enable its outputs
+    wait 1 irq IRQ_RELEASE         ; PIO0 has released AD0-7
+    set pins, 1                    ; DIR high: bus -> Pico (listen)
+    push noblock                   ; one RX word per read answered (bring-up
+                                   ; counter; the ARM code drains it)
+.wrap
+
+; ---------------------------------------------------------------------------
+; ww_lookup (PIO2 SM0)
+;
+; Pin mapping:  IN base GPIO0; JMP pin GPIO21 (IO/M)
+;               ISR shifts right, no autopush
+; X = high 16 bits of the ROM table address  (table is 64 KB aligned)
+; Y = high 16 bits of the port table address (table is 64 KB aligned)
+;
+; Pushes  base | (A0-A14 << 1), the address of a 16-bit table entry. A DMA
+; channel copies it into the data channel's READ_ADDR trigger register, and
+; the data channel copies the entry into ww_drive's TX FIFO.
+; ---------------------------------------------------------------------------
+.program ww_lookup
+io:
+    in y, 16            ; I/O cycle: use the port table
+    jmp done
+.wrap_target
+    wait 1 gpio 20
+    wait 0 gpio 20
+    in null, 1          ; bit 0: entries are 16 bits wide
+    in pins, 15         ; bits 15:1 = A0-A14
+    jmp pin io          ; IO/M high?
+    in x, 16            ; memory cycle: use the ROM table
+done:
+    push [31]
+    nop [31]            ; ignore ALE for ~430 ns after it falls. Ringing on ALE
+                        ; (long cables) was otherwise counted as an extra cycle,
+                        ; putting ww_lookup one entry ahead of ww_drive for good.
+                        ; The next ALE rise is ~660 ns after the fall.
+.wrap
+
+; ---------------------------------------------------------------------------
+; ww_write (PIO2 SM1)
+;
+; Pin mapping:  IN base GPIO0; JMP pin GPIO22 (/WR)
+;               ISR shifts LEFT, no autopush; OSR shifts right
+;
+; Captures writes to our ROM window (memory, A19=1 and A15-A18=0, i.e.
+; 0x80000-0x87FFF) and I/O writes to ports below 0x8000 (A15-A18=0; A16-A19 are
+; 0 in I/O cycles anyway). Everything else, including memory at 0x88000 and up,
+; is ignored: at bring-up the wider A19=1 filter overflowed the ring.
+;
+; Pushed word:  bits 7:0   data byte
+;               bits 27:8  A0-A19
+;               bit  28    ALE (always 0)
+;               bit  29    IO/M
+; ---------------------------------------------------------------------------
+.program ww_write
+.wrap_target
+top:
+    wait 1 gpio 20
+    wait 0 gpio 20
+    in pins, 22         ; A0-A19, ALE, IO/M
+    mov osr, isr
+    out null, 15        ; drop A0-A14
+    out x, 4            ; A15-A18
+    jmp !x high_ok      ; must all be 0
+    jmp discard
+high_ok:
+    out x, 1            ; A19
+    out null, 1         ; ALE
+    out y, 1            ; IO/M
+    jmp !x low_half
+    jmp candidate       ; A19=1: memory at 0x80000 and up
+low_half:
+    jmp !y discard      ; A19=0 and memory: ordinary RAM, ignore
+candidate:
+    nop [WR_SETTLE]
+    jmp pin discard     ; /WR still high: this is a read
+    wait 1 gpio 22      ; /WR rising edge: data is still valid
+    in pins, 8          ; append D0-7
+    push
+    jmp top
+discard:
+    mov isr, null [31]  ; delay: ignore ALE ringing, as in ww_lookup
+.wrap

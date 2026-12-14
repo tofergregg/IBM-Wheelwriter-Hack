@@ -1,0 +1,403 @@
+(footprint "Waveshare_RP2350B_Plus_W_Socket"
+	(version 20240108)
+	(generator "pcbnew")
+	(layer "F.Cu")
+	(fp_text reference "REF**"
+		(at 8.89 22)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15))))
+	(fp_text value "Waveshare RP2350B-Plus-W"
+		(at 8.89 26)
+		(layer "F.Fab")
+		hide
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15))))
+	(descr "Waveshare official 51x21mm body, 17.78mm row spacing, 2.54mm pin pitch, 48.26mm row span; RM2 antenna extends 4.92mm. Two removable 1x20 sockets.")
+	(attr through_hole)
+	(fp_line
+		(start -1.61 -1.25)
+		(end 19.39 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 19.39 -1.25)
+		(end 19.39 49.75)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 19.39 49.75)
+		(end -1.61 49.75)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start -1.61 49.75)
+		(end -1.61 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start -2.11 -1.75)
+		(end 19.89 -1.75)
+		(stroke
+			(width 0.05)
+			(type solid))
+		(layer "F.CrtYd"))
+	(fp_line
+		(start 19.89 -1.75)
+		(end 19.89 55.17)
+		(stroke
+			(width 0.05)
+			(type solid))
+		(layer "F.CrtYd"))
+	(fp_line
+		(start 19.89 55.17)
+		(end -2.11 55.17)
+		(stroke
+			(width 0.05)
+			(type solid))
+		(layer "F.CrtYd"))
+	(fp_line
+		(start -2.11 55.17)
+		(end -2.11 -1.75)
+		(stroke
+			(width 0.05)
+			(type solid))
+		(layer "F.CrtYd"))
+	(fp_line
+		(start 0.89 49.75)
+		(end 16.89 49.75)
+		(stroke
+			(width 0.12)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 16.89 49.75)
+		(end 16.89 54.67)
+		(stroke
+			(width 0.12)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 16.89 54.67)
+		(end 0.89 54.67)
+		(stroke
+			(width 0.12)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 0.89 54.67)
+		(end 0.89 49.75)
+		(stroke
+			(width 0.12)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_text user "ANTENNA - NO COPPER"
+		(at 8.89 52)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.15))))
+	(fp_line
+		(start 4.415 -2.62)
+		(end 13.365 -2.62)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 13.365 -2.62)
+		(end 13.365 5.2)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 13.365 5.2)
+		(end 4.415 5.2)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 4.415 5.2)
+		(end 4.415 -2.62)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_text user "USB-C"
+		(at 8.89 1)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15))))
+	(pad "1" thru_hole rect
+		(at 0 0.0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "2" thru_hole oval
+		(at 0 2.54)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "3" thru_hole oval
+		(at 0 5.08)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "4" thru_hole oval
+		(at 0 7.62)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "5" thru_hole oval
+		(at 0 10.16)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "6" thru_hole oval
+		(at 0 12.7)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "7" thru_hole oval
+		(at 0 15.24)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "8" thru_hole oval
+		(at 0 17.78)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "9" thru_hole oval
+		(at 0 20.32)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "10" thru_hole oval
+		(at 0 22.86)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "11" thru_hole oval
+		(at 0 25.4)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "12" thru_hole oval
+		(at 0 27.94)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "13" thru_hole oval
+		(at 0 30.48)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "14" thru_hole oval
+		(at 0 33.02)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "15" thru_hole oval
+		(at 0 35.56)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "16" thru_hole oval
+		(at 0 38.1)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "17" thru_hole oval
+		(at 0 40.64)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "18" thru_hole oval
+		(at 0 43.18)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "19" thru_hole oval
+		(at 0 45.72)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "20" thru_hole oval
+		(at 0 48.26)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "21" thru_hole oval
+		(at 17.78 48.26)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "22" thru_hole oval
+		(at 17.78 45.72)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "23" thru_hole oval
+		(at 17.78 43.18)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "24" thru_hole oval
+		(at 17.78 40.64)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "25" thru_hole oval
+		(at 17.78 38.1)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "26" thru_hole oval
+		(at 17.78 35.56)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "27" thru_hole oval
+		(at 17.78 33.02)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "28" thru_hole oval
+		(at 17.78 30.48)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "29" thru_hole oval
+		(at 17.78 27.94)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "30" thru_hole oval
+		(at 17.78 25.4)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "31" thru_hole oval
+		(at 17.78 22.86)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "32" thru_hole oval
+		(at 17.78 20.32)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "33" thru_hole oval
+		(at 17.78 17.78)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "34" thru_hole oval
+		(at 17.78 15.24)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "35" thru_hole oval
+		(at 17.78 12.7)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "36" thru_hole oval
+		(at 17.78 10.16)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "37" thru_hole oval
+		(at 17.78 7.62)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "38" thru_hole oval
+		(at 17.78 5.08)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "39" thru_hole oval
+		(at 17.78 2.54)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(pad "40" thru_hole oval
+		(at 17.78 0.0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask"))
+	(fp_line
+		(start -1.27 -1.27)
+		(end 1.27 -1.27)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 1.27 -1.27)
+		(end 1.27 49.53)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 1.27 49.53)
+		(end -1.27 49.53)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start -1.27 49.53)
+		(end -1.27 -1.27)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 16.51 -1.27)
+		(end 19.05 -1.27)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 19.05 -1.27)
+		(end 19.05 49.53)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 19.05 49.53)
+		(end 16.51 49.53)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab"))
+	(fp_line
+		(start 16.51 49.53)
+		(end 16.51 -1.27)
+		(stroke
+			(width 0.1)
+			(type solid))
+		(layer "F.Fab")))

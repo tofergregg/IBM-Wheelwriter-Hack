@@ -1,0 +1,22 @@
+MOUSER PARTS TO BUY FOR ONE REV B BOARD
+Male headers and the Waveshare module are already owned and omitted below.
+Choose cut tape for small-quantity SMD purchases. Availability changes.
+
+Qty  Reference  Mouser number               Manufacturer part
+4    J1-J4      538-39-53-2224              Molex 39-53-2224
+1    U2         595-SN74LVC4245APWR         TI SN74LVC4245APWR
+2    U3/U4      595-SN74LVC245APW           TI SN74LVC245APW
+1    D1         625-SS14-E3                 Vishay SS14-E3/61T
+2    R1/R2      603-RC0603FR-0710KL         Yageo RC0603FR-0710KL
+5    C1-C5      80-C0603C104K3R             KEMET C0603C104K3RACTU
+2    C6/C7      81-GRM21BR61C106KE5K        Murata GRM21BR61C106KE15K
+2    U1 sockets 200-SSW12001GS              Samtec SSW-120-01-G-S
+
+Use existing male headers: two 1x20 strips for the Waveshare and one
+2x13 for J5, all 2.54mm pitch. C1-C5 are 100nF/25V/X7R/0603; C6/C7
+are 10uF/16V/X5R/0805. R1/R2 are 10k/1%/0603. Buying 10 of each
+small passive is optional for assembly spares.
+
+SN74LVC245APW and APWR are the same TSSOP-20 device in different shipping
+packaging. GRM21BR61C106KE15K and ...L differ in reel packaging. The KEMET
+100nF part replaces the obsolete Murata selection from the initial BOM.

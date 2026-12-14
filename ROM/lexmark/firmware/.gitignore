@@ -1,0 +1,6 @@
+rp2350/build/
+*.bin
+!module8088/dump.bin
+*.raw
+*.lst
+dump/

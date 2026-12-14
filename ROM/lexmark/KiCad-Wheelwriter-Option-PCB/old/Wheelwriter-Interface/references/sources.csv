@@ -1,0 +1,8 @@
+Local file,Source URL,Revision / notes,SHA-256
+Waveshare-RP2350B-Plus-W.pdf,https://files.waveshare.com/wiki/RP2350B-Plus-W/RP2350B-Plus-W.pdf,No revision printed; PDF creation metadata 2025-07-26,50f6a3b510c340df3b229a9f10ca276bfe62c70a101e5f653c2826dc4132341a
+Waveshare-mechanical.jpg,https://www.waveshare.com/w/upload/9/90/RP2350B-Plus-W-details-size.jpg,Official mechanical illustration; no revision printed,44918eeb1b631b3913c185ea0d0952c59def224775bf1d3542a431dc013f4b5e
+Waveshare-pinout.png,https://www.waveshare.com/w/upload/4/41/RP2350B-Plus-W-details-inter.png,Official pinout illustration,2bd48dcd383d9dbf66427977884239b10fb33d47d69d8622900edaae197883fa
+Molex-SD-5597-011-D1.pdf,https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/559/5597/039532054_sd.pdf,"SD-5597-011 PSD001 D1, 2023-02-24; identical manufacturer document obtained from https://www.ic-components.it/files/de/0039532344.pdf",8f398e2e1f8b5eb079be9cf2c4850f41e667246b5a416cb4137388e2004ef895
+TI-SN74LVC4245A-RevK.pdf,https://www.ti.com/lit/ds/symlink/sn74lvc4245a.pdf,"SCAS375K, revised May 2026",29a63cd196f43f2ba0a0f5d704a0acb70c056766bda7eca36be95e0117a5f2b0
+,https://www.microne.com.cn/en/ldo-linear-regulator,ME6217 family nominal output rating 800mA; does not establish external output headroom on module,
+,https://raw.githubusercontent.com/KiCad/kicad-source-mirror/8.0/pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr_parser.cpp,KiCad 8 native PCB format syntax reference,00328243d9452d35e7764692a1876b432a4f7df3ed873fec85be76ff47eed686

@@ -1,0 +1,24 @@
+Reference,Symbol,Footprint,Choice
+J1,Library:Molex_39532224,Library:Molex_39532224_22P,Custom module/connector footprint
+J2,Library:Molex_39532224,Library:Molex_39532224_22P,Custom module/connector footprint
+J3,Library:Molex_39532224,Library:Molex_39532224_22P,Custom module/connector footprint
+J4,Library:Molex_39532224,Library:Molex_39532224_22P,Custom module/connector footprint
+U1,Library:Waveshare_RP2350B_Plus_W,Library:Waveshare_RP2350B_Plus_W_Socket,Custom module/connector footprint
+U2,Library:SN74LVC4245APWR,Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm,"KiCad standard footprint, bundled locally"
+U3,Library:SN74LVC245APWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,"KiCad standard footprint, bundled locally"
+U4,Library:SN74LVC245APWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,"KiCad standard footprint, bundled locally"
+J5,Library:Analyzer_2x13,Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical,"KiCad standard footprint, bundled locally"
+D1,Library:D_Schottky,Diode_SMD:D_SMA,"KiCad standard footprint, bundled locally"
+R1,Library:R,Resistor_SMD:R_0603_1608Metric,"KiCad standard footprint, bundled locally"
+R2,Library:R,Resistor_SMD:R_0603_1608Metric,"KiCad standard footprint, bundled locally"
+C1,Library:C,Capacitor_SMD:C_0603_1608Metric,"KiCad standard footprint, bundled locally"
+C2,Library:C,Capacitor_SMD:C_0603_1608Metric,"KiCad standard footprint, bundled locally"
+C3,Library:C,Capacitor_SMD:C_0603_1608Metric,"KiCad standard footprint, bundled locally"
+C4,Library:C,Capacitor_SMD:C_0603_1608Metric,"KiCad standard footprint, bundled locally"
+C5,Library:C,Capacitor_SMD:C_0603_1608Metric,"KiCad standard footprint, bundled locally"
+C6,Library:C,Capacitor_SMD:C_0805_2012Metric,"KiCad standard footprint, bundled locally"
+C7,Library:C,Capacitor_SMD:C_0805_2012Metric,"KiCad standard footprint, bundled locally"
+H1,Library:MountingHole_Pad,MountingHole:MountingHole_3.2mm_M3_Pad_Via,"KiCad standard footprint, bundled locally"
+H2,Library:MountingHole_Pad,MountingHole:MountingHole_3.2mm_M3_Pad_Via,"KiCad standard footprint, bundled locally"
+H3,Library:MountingHole_Pad,MountingHole:MountingHole_3.2mm_M3_Pad_Via,"KiCad standard footprint, bundled locally"
+H4,Library:MountingHole_Pad,MountingHole:MountingHole_3.2mm_M3_Pad_Via,"KiCad standard footprint, bundled locally"

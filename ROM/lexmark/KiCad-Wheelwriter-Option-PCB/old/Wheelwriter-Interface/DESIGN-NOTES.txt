@@ -1,0 +1,107 @@
+WHEELWRITER INTERFACE - REV A - DESIGN NOTES
+2026-11-17
+
+IMPLEMENTED CHANGES CONFIRMED IN CHAT
+
+1. J5 is a 2x13, 2.54 mm analyzer header. Pins 1-23 carry GPIO0-22 in order;
+   pin 24 carries GPIO42 (buffered BUSCLK); pins 25 and 26 are GND.
+   The original 2x10 request could not accommodate all requested signals.
+
+2. DIR, OE_N, and BUSCLK use true RP2350 GPIO40/41/42, respectively. On this
+   Waveshare module they are header pins 31/32/34. GPIO0-22 retain every
+   assignment in the prompt. No buffer channels were reordered. The extra
+   underside GPIO26/27/28 lands are unused so U1 remains removable.
+
+3. U2 is SN74LVC4245APWR, not SN74LVC8T245 or SN74LVCC3245A. Its A port
+   connects to the 5 V bus, and its B port to 3.3 V GPIO0-7. Both supply-side
+   data inputs have a 2 V minimum high threshold in TI's selected datasheet.
+   The original two suggested devices require a higher input high on their
+   5 V side and do not guarantee TTL reception. DIR polarity consequently
+   changes: HIGH = A-to-B/listen, LOW = B-to-A/transmit. R1 and R2 are 10k
+   pull-ups to 3.3 V, giving listen direction and disabled OE_N at reset.
+   The control inputs accept this 3.3 V high despite being supplied from 5 V.
+
+CIRCUIT AND POWER
+
+J1/J3 and J2/J4 are wired pin-for-pin. ALE2, J1_10, J1_22, J2_1, J2_3,
+and J2_5 have no MCU branch. ALE2 is a separate net, not shorted to ALE.
+U3/U4 are SN74LVC245APWR at 3.3 V; their 5.5 V-tolerant A inputs receive
+the bus signals, DIR is HIGH for A-to-B, and OE_N is grounded.
+
+D1 is SS14: anode = +5V_BUS, cathode = VSYS. Module header pin 39 is VSYS;
+pin 36 is 3V3_OUT. Pin 40 (USB VBUS) is deliberately unconnected on this
+carrier. The bus diode blocks USB-powered VSYS from feeding the bus rail.
+The selected TI U2 datasheet specifies power-off isolation; USB-only and
+typewriter-only power sequencing still need to be checked on the prototype.
+
+U2 has three supply pins (1, 23, 24), so three separate 100 nF capacitors
+are fitted there, plus one each for U3/U4. C6 and C7 are 10 uF bulk capacitors
+on +5V_BUS and +3V3. U1's ME6217C33M5G supplies the buffers. The regulator
+family has an 800 mA part rating; this is NOT a guaranteed spare-output
+rating for the complete Waveshare board. A 50 mA carrier-logic allowance
+was assumed. No additional LDO was fitted. Available typewriter current,
+module/radio peaks, and regulator temperature need measurement; this
+cannot be established from the supplied mechanical/bus information.
+
+U1 already has BOOT, RESET, and LED2 with its 470 ohm resistor on GPIO23.
+These satisfy the corresponding extras; no additional LED or buttons were
+added to the carrier. This is an explicit use of the module's onboard parts.
+
+MECHANICAL ASSUMPTIONS AND CUSTOM FOOTPRINTS
+
+The provisional outline is 116 x 65 mm. A 25 x 13.6 mm notch spans x=82-107
+and y=51.4-65, measured from the upper-left board corner. Four grounded,
+plated 3.2 mm M3 holes have centers (4,4), (112,4), (112,61), (4,61) mm.
+No original mounting dimensions or maximum card envelope were supplied.
+
+J1/J2 face the upper edge; J3/J4 face the lower edge, using opposite edges
+for pass-through access. Pair spacing is 40 mm. This is a chosen arrangement,
+not a measurement from the test board. Check cable length, top-contact
+orientation, pin numbering, and clearance to the original hardware.
+
+All four FFC footprints are for EXACTLY Molex 39-53-2224. The hole pattern
+was checked against Molex SD-5597-011, PSD001 revision D1, released 2023-02-24:
+1.25 mm stagger between successive pins, 2.50 mm within each tail row,
+5.00 mm row spacing, 0.80 mm finished holes. Pads are 1.60 mm diameter;
+pin 1 is square. This variant has NO PCB locating pegs or extra peg holes.
+The 33.25 mm housing and its depth are drawn on F.Fab; the noncritical
+housing overlay is approximate. Opening direction is marked in the library.
+
+U1 uses two removable 1x20 female sockets on 2.54 mm pitch, 17.78 mm apart,
+with a 48.26 mm span along each row. The official drawing specifies a
+51 x 21 mm main body, a 1.25 mm top-to-first-pin offset, and a 4.92 mm
+antenna extension. The carrier's first pin is 1.37 mm from its upper edge,
+putting the module body 0.12 mm inward and leaving USB-C accessible.
+Most pads are 1.80 mm with 1.00 mm holes; the two upper corner pads are
+1.70 mm to preserve at least 0.5 mm board-edge copper clearance.
+The antenna overhangs the notch. A copper/track/via/pad keepout covers it
+on both copper layers. Keep typewriter metal and cables clear of this area.
+Only the socket mounting option is supplied; underside solder-land geometry
+was not invented. Check socket height and underside component clearance.
+
+The Waveshare schematic has no printed revision identifier. The downloaded
+official PDF has creation metadata 2025-07-26; its SHA-256 is recorded in
+references/sources.csv. Its actual wiring, rather than the generic Pico
+symbol's GP26/GP27/GP28 labels, determines the GPIO40/41/42 mapping here.
+
+LAYOUT AND FIRMWARE LIMITS
+
+Two layers, 1.6 mm FR-4, 35 um copper per side; 0.25 mm signal traces,
+generally 0.50 mm power traces with 0.25 mm sections where necessary around
+the module/IC pads. Routed clearance is 0.18 mm; configured minimum is
+0.15 mm. Vias are 0.60/0.30 mm. Both sides have GND pours and 28 added
+stitching vias. Routing also contains functional ground vias/connections.
+
+There is no hardware address latch, decoder, read qualifier, or bus-conflict
+interlock. Firmware must latch multiplexed addresses at ALE and drive only
+the selected ROM/I/O reads; WR_N HIGH alone is not sufficient proof of a
+valid read. Coordinate direction, GPIO input/output state, OE_N, and bus
+turnaround. Do not overlap another option card's decoded addresses.
+The GPIO40-42 controls are outside a PIO block's GPIO0-31 window; firmware
+must account for RP2350 PIO GPIO-base selection and synchronization between
+PIO blocks. GPIO0-22 remain contiguous as requested. No firmware or timing
+validation on a live typewriter is included.
+
+Open mechanical fit, available supply current/thermal headroom, and real bus
+timing remain prototype checks. No measured dimensions or electrical test
+results have been invented. See VALIDATION.txt for completed file checks.

@@ -1,0 +1,25 @@
+Drill report for Wheelwriter-Interface.kicad_pcb
+Created on 2026-11-17T15:06:21
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  top_cu                    front
+    L2 :  bottom_cu                 back
+
+
+Drill file 'Wheelwriter-Interface-PTH.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.300mm  0.0118"  (165 holes))
+    T2  0.800mm  0.0315"  (88 holes))
+    T3  1.000mm  0.0394"  (66 holes))
+
+    Total plated holes count 319
+
+
+Drill file 'Wheelwriter-Interface-NPTH.drl' contains
+    unplated through holes:
+    =============================================================
+    T1  4.000mm  0.1575"  (1 hole)
+
+    Total unplated holes count 1

@@ -1,0 +1,23 @@
+WHEELWRITER INTERFACE - REV B
+Two layers; 65 x 116mm nominal outline with left-edge antenna notch.
+1.6mm FR-4; 35um/1oz copper per side; green mask; HASL finish.
+Use the Edge_Cuts.gm1 centerline as the routing outline.
+Minimum design trace/space 0.15mm; routed clearance 0.18mm; vias 0.60/0.30mm.
+One 4mm UNPLATED mounting hole. Do not plate or connect it to copper.
+NPTH and PTH drills are separate metric Excellon files with the same origin
+as the Gerbers. Include BOTH drill files in the order.
+No circuit assembly service or firmware files are included.
+
+Before ordering/assembly, review DESIGN-NOTES.txt and Mechanical-fit.png:
+the mounting location is measured, while fastener, unused-post, USB-plug
+and longer ribbon-cable clearances still need a physical check.
+
+OPTIONAL STENCIL
+Wheelwriter-Interface-F_Paste.gtp is the TOP solder-paste layer.
+Use it with Wheelwriter-Interface-Edge_Cuts.gm1 for the stencil order.
+The separate RevB-stencil.zip contains these two files.
+There are 84 apertures for the top-side SMD parts only, at 1:1 pad size.
+Through-hole parts and the mounting hole have no paste apertures.
+There are no bottom-side SMD parts, so no bottom stencil is needed.
+Confirm stencil thickness and any process-specific aperture adjustments
+with the stencil supplier.

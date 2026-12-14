@@ -1,0 +1,118 @@
+WHEELWRITER INTERFACE - REQUIREMENTS FOR THE NEXT REVISION
+Recorded 2026-12-01, following assembly of the first Rev B board.
+
+1. PASSIVE COMPONENT SIZE
+Use 1206 resistors and capacitors wherever practical to make hand assembly
+and inspection easier. Preserve the required electrical values, voltage
+ratings and dielectric characteristics. Keep decoupling close to the IC
+supply pins. Document any necessary exception to the 1206 preference.
+
+2. TYPEWRITER CABLE ENTRY
+Place J1 and J2, the two main typewriter cable connectors, so their cable
+openings face the SHORT EDGE FARTHEST FROM THE MOUNTING HOLE. That edge is
+next to the typewriter's own connectors when installed. In the existing
+Rev B drawing orientation (mounting hole near upper left), this means the
+bottom short edge. The main cables must no longer exit the long side.
+Retain Molex 39-53-2224 and the existing pin mapping unless separately
+changed. J3/J4 placement is to be resolved during the next layout.
+
+MECHANICAL CONSEQUENCE TO RESOLVE DURING LAYOUT
+The Molex housing width is 33.25 mm. Two housings require 66.50 mm before
+any inter-connector clearance or outside margin, exceeding Rev B's 65 mm
+width. Evaluate a wider carrier within the previously supplied 97 x 148 mm
+original-card envelope, or an offset arrangement with confirmed cable
+clearance. Determine and report the actual required dimensions before
+finalizing the next board. Recheck mounting, antenna, USB and cable access.
+
+REVISION STATUS
+These are future-layout requirements. Rev C and the underside adapter
+remain deferred per the user's decision on 2026-11-17. These notes do not
+restart that redesign or change the released Rev B manufacturing files.
+
+----------------------------------------------------------------------
+ADDED 2026-12-08, AFTER REV B BRING-UP (see RevB-Bring-Up-Report.txt)
+----------------------------------------------------------------------
+
+3. J1/J3 PINS 7, 8, 9 AND 11 ARE NOT +5V_BUS
+UPDATE 2026-12-11: JP1-8 is the typewriter's interrupt request line 5
+(INT 7Dh), active low, open collector, pulled up to 5 V on the main board.
+The IBM card drives it from a 7407 open-collector buffer (pin 12). The
+"5 V" reading on these pins is a pull-up, not a supply. JP1-7, 9 and 11
+are probably similar pulled-up lines. JP1-11 goes to the IBM card's 74HC74
+pin 4 (1PRE, active-low preset), so it is a typewriter-driven active-low
+signal, most likely a reset; worth bringing to a GPIO through a divider so
+the firmware can see typewriter resets. The IBM card does not use JP1-7/9.
+Next layout: JP1-8 on its own net, driven from a free GPIO through an
+open-drain N-MOSFET (2N7000/BSS138 class, gate pull-down so it is off at
+reset), with pass-through to J3-8. JP1-7, 9, 11: separate pass-through
+nets, no connection to each other or to any rail.
+Original note follows.
+These four pins carry a SEPARATE 5 V rail from the typewriter. With power
+off they have no continuity to J2-2/6; with power on they read 5 V. The
+IBM printer option card does not connect them to anything. Rev B tied them
+to +5V_BUS, which stopped the typewriter from booting until the trace from
+J1-7 to J2-6 was cut.
+- Put J1/J3 pins 7, 8, 9 and 11 on their own pass-through net (suggested
+  name +5V_J1_PASS), joined only between J1 and J3.
+- Power the board only from J2/J4 pins 2 and 6 (+5V_BUS), as the IBM card
+  does.
+- Do not connect that net to D1, U2, the module or any other load.
+
+4. HAND-ASSEMBLY-FRIENDLY LOGIC PACKAGES
+Three open TSSOP joints on U2 (0.65 mm pitch) each caused a separate
+failure during bring-up (see report). Use packages that can be soldered
+and inspected by hand where the board area allows:
+- U2: SN74LVC4245ADW (SOIC-24, 1.27 mm) in place of the PW (TSSOP-24).
+- U3, U4: SN74LVC245ADW (SOIC-20, 1.27 mm) in place of the PW (TSSOP-20).
+Pin functions are unchanged; only footprints change. Confirm the DW
+pinout against the TI datasheets when the footprints are placed.
+
+5. TEST ACCESS FOR THE TRANSCEIVER CONTROLS
+DIR (GPIO40) and OE_N (GPIO41) were the hardest signals to probe and were
+central to the debugging. Bring both out to the analyzer header or to
+labeled test points next to U2. GPIO40 needs to be on the analyzer header
+so the logic analyzer can trigger on it.
+
+6. MORE GROUND ON THE ANALYZER HEADER
+J5 has only two ground pins. With 14 probes clipped on, a ground lead
+landed on a signal pin (GPIO21) and shorted it, and the captures were
+noisy. Provide a ground pin per row, or at least one per four signals,
+plus a separate ground loop or post for clip leads.
+
+7. TYPEWRITER CABLES
+The Rev B J1/J2 orientation needs ribbon cables with contacts on OPPOSITE
+sides ("twisted"); the IBM card uses same-side cables. The pin mapping is
+correct with those cables. When J1/J2 move to the short edge (item 2),
+state on the silkscreen and in the README which cable type the new
+orientation needs, and check it against the typewriter's J11-J14.
+
+8. OPEN ITEM: MODULE RESET WHEN THE TYPEWRITER TURNS OFF
+With USB connected, the RP2350's USB drive unmounted when the typewriter
+was switched off, so the module reset or lost power even though USB should
+keep it running through its own VSYS diode. Investigate before the next
+layout (supply sequencing, ground shift, or the RUN pin).
+
+9. SIGNAL INTEGRITY ON THE BUS STROBES (added 2026-12-11)
+Serving reads was unreliable until a logic-analyzer probe was clipped onto
+ALE, after which it worked every time. The likely cause is ringing on ALE
+over the longer ribbon cables: a glitch just after ALE falls was counted as
+an extra bus cycle by the firmware's lookup state machine, putting it one
+entry ahead of the drive state machine. The firmware now ignores ALE for
+about 430 ns after each fall, but the board should not depend on that.
+- Add a footprint for a series resistor (start with 33-100 ohm, or a 0 ohm
+  link) between the connector and the buffer input on ALE, /WR and IO/M,
+  and a footprint for a small capacitor to ground (about 22-47 pF, DNP by
+  default) on ALE.
+- Consider Schmitt-trigger inputs for the strobes (for example a
+  74LVC2G17 or 74LVC14-type buffer ahead of U4) if ringing is confirmed.
+- Keep the typewriter cables as short as the new connector placement
+  allows (item 2).
+Confirm with an oscilloscope (not the logic analyzer, which damps the
+ringing) on ALE at U4's input before choosing values.
+
+10. USB LINK DROPS WHEN THE TYPEWRITER IS SWITCHED OFF (replaces item 8)
+The RP2350 keeps running, but USB output stops until it is re-enumerated.
+Firmware now reboots the board one second after the bus stops. For the
+hardware: look at the ground path through the USB cable to the host when
+the typewriter powers down (USB ground currents), and consider ESD/TVS
+protection and a common-mode choke on USB.

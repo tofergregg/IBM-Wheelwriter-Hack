@@ -1,0 +1,25 @@
+WHEELWRITER INTERFACE - REV A
+
+Board: two layers, nominal outline 116 x 65 mm with an antenna notch;
+1.6 mm FR-4, 1 oz / 35 um copper per side, green solder mask, HASL finish.
+Use the Edge_Cuts.gm1 midline as the outline. M3 holes are PLATED and grounded.
+Minimum design trace/space 0.15 mm; actual routed clearance 0.18 mm.
+Minimum drill 0.30 mm. Silkscreen is top-side, with 0.80 mm or larger text.
+
+Manufacturing layers:
+  .gtl  top copper             .gbl  bottom copper
+  .gts  top solder mask        .gbs  bottom solder mask
+  .gto  top silkscreen         .gbo  bottom silkscreen
+  .gm1  outline and antenna notch
+  -PTH.drl  metric plated drills, absolute origin matching the Gerbers
+
+There are no NPTH holes. The empty NPTH output and the SVG drill maps are
+reference outputs, not additional milling or copper layers.
+
+The accompanying fabrication ZIP contains only the manufacturing layers,
+nonempty drill output, and Gerber job file. It excludes preview SVGs.
+
+The outline, mounting holes, and 40 mm FFC-pair spacing have not been checked
+against the actual typewriter. Confirm these and cable pin/contact orientation
+before submitting an order. Gerbers are for this exact revision, not a prior
+photographed board. No assembly service files or firmware are included.

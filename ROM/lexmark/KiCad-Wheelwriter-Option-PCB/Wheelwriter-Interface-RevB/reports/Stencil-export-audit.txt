@@ -1,0 +1,26 @@
+REV B STENCIL EXPORT AUDIT - PASS
+
+The PCB already assigned F.Paste to all 84 SMD pads.
+Exported Wheelwriter-Interface-F_Paste.gtp (top solder paste).
+All 84 Gerber flash centers exactly match the SMD pad centers.
+No through-hole connector, socket, via or mounting-hole paste openings.
+Default 1:1 pad apertures; no paste margin or percentage reduction applied.
+No bottom stencil: all surface-mount components are on the top side.
+Copper, masks, silkscreen and outline match the previous manufacturing
+export after disregarding generation timestamps.
+PCB and schematic unchanged; existing ERC/DRC results remain applicable.
+
+Openings per reference:
+  C1: 2
+  C2: 2
+  C3: 2
+  C4: 2
+  C5: 2
+  C6: 2
+  C7: 2
+  D1: 2
+  R1: 2
+  R2: 2
+  U2: 24
+  U3: 20
+  U4: 20

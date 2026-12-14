@@ -1,0 +1,8 @@
+Mechanical information supplied by the user in chat, 2026-11-17:
+Original card envelope: 97 mm wide x 148 mm high.
+Selected hole center: 7.8 mm from left, 32.6 mm from top.
+Selected hole diameter: 4 mm.
+User accepts a smaller board, one mounting hole, and longer ribbon cables.
+Photo reference: printer-option-card-with-cables.jpg in the source directory.
+Other mounting-hole locations and chassis-ground function are unverified.
+Rev B uses an electrically isolated unplated hole.

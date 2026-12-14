@@ -1,0 +1,126 @@
+WHEELWRITER INTERFACE - REV B BRING-UP REPORT
+2026-12-02 to 2026-12-08. Board hand-assembled; tested in a Wheelwriter 30
+Series II. Result: the board reads the option bus, answers reads of its
+0x80000 window, and dumped the typewriter's full 1 MB address space.
+Requirements arising from this are items 3-8 in
+Wheelwriter-Next-Revision-Requirements.txt.
+
+1. FAULTS FOUND, IN ORDER
+
+1a. J1 "5 V" pins on the wrong net (design fault)
+Symptom: with the board connected by both cables, the typewriter would not
+boot, even with the RP2350 module removed. J1 alone: constant beeping.
+J2 alone: normal.
+Cause: J1/J3 pins 7, 8, 9, 11 are a separate typewriter 5 V rail (open to
+J2-2/6 with power off, 5 V with power on). The original pin survey labeled
+them 5 V because it measured voltage with the IBM card attached. The IBM
+card does not use them; it is powered only from JP2-2/6.
+Fix on this board: cut the 0.5 mm bottom-copper trace from J1-7 to J2-6
+(it runs between the J1/J2 pin rows, beside a thinner ground trace that
+must stay intact). The matching J3-to-J4 link is still present; cut it too
+if a card is ever stacked, and wire J1-7 to J3-7.
+
+1b. U2 pin 2 (DIR) open joint
+Symptom: module in, firmware running: 6 beeps, no boot. In BOOTSEL mode
+(firmware not running) the typewriter booted.
+Cause: GPIO40 was at 3.3 V but U2 pin 2 floated low, so U2 drove the
+RP2350 side onto the typewriter's data bus once the firmware enabled it.
+Fix: reflowed with flux.
+
+1c. U2 AD5 and AD4 open joints
+Symptom: boot ROM read "00 AA", then "55 75", at the module header
+instead of "55 AA", so the dump module was not recognized.
+Cause: AD5 open (cleared by reflowing U2), then AD4 open on the RP2350
+side (U2 pin 17 to GPIO4). With AD4 floating, the RP2350 decoded the
+address wrong and could not drive bit 4.
+Fix: reflowed.
+
+1d. Probe ground on a signal pin
+A logic-analyzer ground lead was clipped to J5 GPIO21 (IO/M), shorting
+U4's output and making channels 8-11 noisy. Not a board fault, but see
+requirement 6.
+
+2. FIRMWARE CHANGES MADE DURING BRING-UP (firmware/rp2350)
+- DMA endless mode: the transfer count was 0xF0000000 (count bits 0), so
+  every endless DMA channel finished as soon as it started. Now
+  0xFFFFFFFF, as the Pico SDK's dma_encode_endless_transfer_count()
+  returns. This affected both write capture and read answering.
+- Write capture narrowed to the 0x80000-0x87FFF window and I/O ports below
+  0x8000. The earlier filter (all memory at A19=1) overflowed the 8192-
+  entry ring during typing. bus_sim.py updated to match.
+- New CMake option WW_LISTEN_ONLY (default OFF): the board never drives
+  the bus; DIR is held high as a plain GPIO.
+- Heartbeat now reports mode, dir and oe_n. '#X' diagnostic lines report
+  state-machine PCs, DMA channel status and 1 ms edge counts on ALE, IO/M
+  and /WR. ('#X' rather than '#D'/'#E', which wwdump.py treats as
+  protocol.)
+- README corrections still to make: the build folder uses Ninja, so build
+  with "cmake --build ." rather than "make"; plain "cmake .." builds the
+  dump module, and "-DWW_ROM_IMAGE=none" gives a window of 0xFF (the board
+  still answers those reads).
+
+3. MEASURED BUS TIMING (Sessions G-J, Wheelwriter 30 Series II)
+- Bus cycle 800 ns, no wait states seen. ALE high 150 ns.
+- /WR falls about 50 ns after ALE falls and stays low for 400 ns.
+- Board drive window: DIR low at +250-260 ns, high at +490-500 ns after
+  ALE falls. 8088 samples near +450 ns. Next ALE rises at +660 ns, leaving
+  about 160 ns of margin. The current PIO timing constants work as-is.
+- At power-on the boot ROM checks the window for a module header as
+  eight pairs of byte reads 80 us apart, then reads the 0x80000 slot again
+  about 9 ms later (offsets 6 and 2).
+
+4. WHEELWRITER 30 SERIES II MEMORY MAP (from the dump)
+Unused ranges read back as the low address byte (00 01 02 ... FF), the
+8088's floating-bus value.
+  00000-0FFFF  64 KB in use, probably RAM
+  10000-17FFF  unused
+  18000-1FFFF  32 KB in use, probably RAM
+  20000-4FFFF  192 KB IBM ROM. Module headers:
+                 20000  ID 80h  "COPYRIGHT (C) IBM CORP 1986 1987"
+                 40000  ID 01h  "(c) COPR. IBM CORP. 1984, 1985, ..."
+                 4B000  ID 8Fh  "(c) COPR. IBM CORP. 1987"
+  80000-87FFF  our window (not dumped)
+  AE000-AFFFF  8 KB in use, not yet identified
+  E0000-FFFFF  boot ROM; byte-identical to wheelwriter30-tc531001.bin
+Dump files: firmware/rp2350/build/dump/ (memory.bin is the full 1 MB
+image for Ghidra).
+
+5. CONNECTOR SIGNAL NOTES CONFIRMED OR ADDED
+- JP1/J1-16..19 = A19..A16 (latched on ALE, confirmed 2026-11-19).
+- JP1-10: pulled up to about 4.7 V on the typewriter.
+- JP2-4: 25-60 ohms to ground with power off, ground with power on. Rev B
+  grounds it, and the typewriter runs normally.
+- JP1-22, JP2-1, JP2-3, JP2-5: still unidentified; keep as pass-through.
+
+6. PRINTING THROUGH THE IBM MODULE (2026-12-11 to 12-14)
+The board serves printer_option.bin (the IBM card's ROM, kept out of the
+repository) and emulates the card's host port; text sent over USB prints.
+- Interrupt: the card raises typewriter interrupt line 5 (INT 7Dh, handler
+  8000:0F07) by pulling JP1-8 low through a 7407 (pin 12). Bodge on Rev B:
+  2N7000, drain to the J1-7 pad (joined to J1-8 under the connector), source
+  to GND, gate to the module's underside GPIO26 pad via 150 ohm, 99 kohm
+  gate to GND. J1-7/J1-9 back trace cut; cable contacts 7 and 9-11 taped.
+- Ports: 0x330 read = data byte; 0x331 read bit 2 = 1 data, 0 INIT;
+  0x331 writes per byte 17 77 77 75 67 (67h = ready).
+- JP1-11 goes to the card's 74HC74 pin 4 (preset): typewriter-driven,
+  probably reset.
+- Firmware (ww_lpt.c): core 1 releases JP1-8 on the handler's first 0x331
+  write (releasing late made characters print twice) and presents the next
+  byte on 67h. Commands: type, send, init, irq on/off, lpt.
+- Open: from idle, each print burst starts by moving the carrier to the
+  middle of the page and printing the first line right to left; within a
+  burst, lines alternate direction normally. The real card starts left to
+  right with no move. Not caused by byte timing or JP1-7/9/10/11.
+
+7. OUR OWN MODULE: REMOTE CALLS (2026-12-14)
+module8088/rpc.asm (served with -DWW_ROM_IMAGE=rpc) installs an INT 7Dh
+handler at boot; each interrupt from the board runs one software
+interrupt with registers taken from the window and writes the results
+back. Firmware: ww_rpc.c (commands call, print, ms). Working on hardware:
+- INT 6Bh AH=09 moves the carrier by exact units (ms 12 / ms -12).
+- INT 6Bh AH=07 prints: AL is an EBCDIC (cp500) character, CL=FFh uses
+  the character's own width; "Hello world" printed correctly, advancing
+  10 units per character with a 12-pitch wheel (consistent with 1/120 in).
+- Handler order matters: acknowledge the board (17h to 331h) before the
+  end-of-interrupt, or the level-sensitive line runs the request twice.
+See re/INT6B-map.md for the service map.

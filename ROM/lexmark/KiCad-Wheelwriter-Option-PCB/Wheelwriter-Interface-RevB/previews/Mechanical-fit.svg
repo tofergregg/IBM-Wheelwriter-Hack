@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1220" viewBox="0 0 160 195">
+<rect width="160" height="168" fill="white" />
+<text x="8" y="8" font-family="Helvetica" fill="#172b36" font-size="4.5" font-weight="bold">Wheelwriter interface — Rev B fit</text>
+<text x="8" y="14" font-family="Helvetica" fill="#172b36" font-size="3">All dimensions in mm • top view</text>
+<g transform="translate(29,20)">
+<rect width="97" height="148" fill="#f1f3f5" stroke="#89959d" stroke-width=".4" />
+<text x="48.5" y="8" text-anchor="middle" font-family="Helvetica" fill="#172b36" font-size="3">Original card envelope: 97 × 148</text>
+<path d="M3.8 28.6 H68.8 V144.6 H3.8 V135.6 H17.4 V110.6 H3.8 Z" fill="#b2dfce" stroke="#176c53" stroke-width=".5" />
+<circle cx="7.8" cy="32.6" r="3.5" fill="none" stroke="#90631d" stroke-width=".3" stroke-dasharray="1 .5" />
+<circle cx="7.8" cy="32.6" r="2" fill="white" stroke="#172b36" stroke-width=".3" />
+<path d="M4.8 32.6 H10.8 M7.8 29.6 V35.6" class="dim" stroke="#506775" stroke-width=".25" fill="none" />
+<text x="37" y="82" text-anchor="middle" font-family="Helvetica" fill="#172b36" font-size="4" font-weight="bold">Rev B</text>
+<text x="37" y="88" text-anchor="middle" font-family="Helvetica" fill="#172b36" font-size="3">65 × 116</text>
+<text x="37" y="94" text-anchor="middle" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">Upper-left corner: (3.8, 28.6)</text>
+<text x="37" y="99" text-anchor="middle" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">in the original card frame</text>
+<path d="M7.8 32.6 L20 21 H83" class="dim" stroke="#506775" stroke-width=".25" fill="none" />
+<text x="24" y="18" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">Hole center: (7.8, 32.6)</text>
+<text x="24" y="25" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">Ø4 unplated • electrically isolated</text>
+<text x="75" y="63" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">J1 / J2</text><text x="75" y="67" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">cables →</text>
+<text x="-22" y="63" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">← J3 / J4</text><text x="-22" y="67" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">cables</text>
+<text x="-22" y="120" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">Antenna</text><text x="-22" y="124" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">notch →</text>
+</g>
+<text x="8" y="179" font-family="Helvetica" fill="#172b36" font-size="3">Maximum screw head / washer outside diameter: 7 mm.</text><text x="8" y="185" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">Check unused mounting posts, cable bends and USB clearance during trial fit.</text><text x="8" y="190" class="small" font-family="Helvetica" fill="#172b36" font-size="2.5">Only the supplied mounting hole is located; other original holes are not reproduced.</text></svg>

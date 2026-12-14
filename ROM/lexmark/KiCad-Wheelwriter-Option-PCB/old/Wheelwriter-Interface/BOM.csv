@@ -1,0 +1,13 @@
+References,Quantity,Value,Footprint,Manufacturer,MPN,Source / Datasheet,Notes
+"J1, J2, J3, J4",4,39-53-2224,Library:Molex_39532224_22P,Molex,39-53-2224,https://www.molex.com/en-us/products/part-detail/39532224,
+U1,1,RP2350B-Plus-W,Library:Waveshare_RP2350B_Plus_W_Socket,Waveshare,RP2350B-Plus-W,https://www.waveshare.com/wiki/RP2350B-Plus-W,"Onboard GPIO23 LED, resistor, BOOT and RESET included"
+U2,1,SN74LVC4245APWR,Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm,Texas Instruments,SN74LVC4245APWR,https://www.ti.com/lit/ds/symlink/sn74lvc4245a.pdf,
+"U3, U4",2,SN74LVC245APWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,Texas Instruments,SN74LVC245APWR,https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf,
+J5,1,ANALYZER 3V3,Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical,Samtec,TSW-113-07-G-D,,
+D1,1,SS14,Diode_SMD:D_SMA,Vishay,SS14-E3/61T,,
+"R1, R2",2,10k,Resistor_SMD:R_0603_1608Metric,Yageo,RC0603FR-0710KL,,
+"C1, C2, C3, C4, C5",5,100nF,Capacitor_SMD:C_0603_1608Metric,Murata,GRM188R71E104KA01D,,
+"C6, C7",2,10uF 16V,Capacitor_SMD:C_0805_2012Metric,Murata,GRM21BR61C106KE15L,,
+"H1, H2, H3, H4",4,M3 GND,MountingHole:MountingHole_3.2mm_M3_Pad_Via,PCB feature,N/A,,"Fabricated feature, no component purchase"
+U1 sockets,2,"1x20 female, 2.54mm",Included in U1 carrier footprint,Samtec,SSW-120-01-G-S,,Install these sockets on carrier; fit mating male headers to module
+U1 male headers,2,"1x20 male, 2.54mm",Fitted to module,Samtec,TSW-120-07-G-S,,Cut/fit as needed; check stack height and underside clearance

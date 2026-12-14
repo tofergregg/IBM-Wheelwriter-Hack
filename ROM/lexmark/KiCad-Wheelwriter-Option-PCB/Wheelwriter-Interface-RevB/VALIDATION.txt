@@ -1,0 +1,59 @@
+WHEELWRITER INTERFACE - REV B - VALIDATION
+2026-11-17
+
+KiCad 10.0.8 command-line checks on the delivered KiCad 8-format files:
+  ERC:                         0 errors, 0 warnings
+  PCB DRC:                     0 violations
+  Unconnected PCB pads:        0
+  Schematic/PCB parity issues: 0
+  Recorded DRC exclusions:     0
+
+The reports include both errors and warnings. Standard inapplicable/disabled
+checks are listed by KiCad at the end of each report; see reports/ERC.rpt
+and reports/DRC.rpt. No reported violation was excluded to obtain the result.
+Silkscreen minimum clearance is 0.10 mm and minimum text height is 0.80 mm.
+
+An independent pad/net audit checks all 20 board footprints against the
+design manifest, the 44 bus-pin assignments, all four Molex footprints,
+the MCU header, analyzer, transceivers, diode orientation, and passive nets.
+The four intentionally unused U1 pins have isolated no-connect net names.
+
+The Molex local hole coordinates are (1.25*(pin-1), 0) for odd pins and
+(1.25*(pin-1), -5.00) for even pins, in mm. Each hole is 0.80 mm.
+This was visually checked against sheet 2 of Molex SD-5597-011 revision D1.
+The 40 module socket pins were checked for 17.78 mm row spacing and
+2.54 mm spacing within each row. No underside signal lands are assumed.
+
+The board and schematic previews were visually inspected. Gerber files are
+plotted from the delivered board with filled zones; Excellon is metric and
+uses the same absolute origin. The drill report lists 319 plated holes:
+165 x 0.30 mm, 88 x 0.80 mm, 66 x 1.00 mm.
+There is one unplated 4.00 mm mounting hole. Both plated and unplated drill
+files are included in the fabrication ZIP.
+
+Mechanical alignment: PCB 65 x 116 mm. In the original 97 x 148 mm frame,
+its top-left is (3.8,28.6) mm and bottom-right is (68.8,144.6) mm.
+H1 is at local (4,4) mm, yielding the specified (7.8,32.6) mm hole center.
+H1 has no electrical net, copper annulus, or ground connection. Its 8.5 mm
+copper exclusion and 7 mm maximum fastener outside diameter are documented.
+The mounting alignment and full outline envelope were independently checked.
+Only this one supplied mounting location is reproduced.
+
+File compatibility:
+  PCB and bundled footprints: KiCad 8 version 20240108, legacy layer IDs
+  Schematic and symbols:      KiCad 8 version 20231120
+  Numeric PCB net table and KiCad 8 zone-fill syntax are included.
+  PCB keywords were cross-checked against the official KiCad 8 parser source.
+  The resulting files were reopened and checked with KiCad 10.0.8.
+  They have not been opened with an actual KiCad 8 executable.
+
+Physical fit, radio performance, power/current/temperature, firmware timing,
+bus contention, and operation in a real typewriter have not been tested.
+The supplied dimensions and electrical assumptions are in DESIGN-NOTES.txt.
+The fabrication ZIP is an export for this revision; review fit before ordering.
+
+STENCIL EXPORT UPDATE - 2026-11-17
+Added top solder-paste Gerber and separate stencil ZIP. An independent
+check confirms all 84 SMD paste locations, with no through-hole openings.
+Copper, masks, silkscreen and board outline are unchanged. No schematic
+or board edits were needed; the existing ERC/DRC reports still apply.

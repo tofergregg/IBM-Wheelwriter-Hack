@@ -1,0 +1,21 @@
+Reference,Symbol,Footprint,Choice
+J1,Library:Molex_39532224,Library:Molex_39532224_22P,Project-local custom footprint
+J2,Library:Molex_39532224,Library:Molex_39532224_22P,Project-local custom footprint
+J3,Library:Molex_39532224,Library:Molex_39532224_22P,Project-local custom footprint
+J4,Library:Molex_39532224,Library:Molex_39532224_22P,Project-local custom footprint
+U1,Library:Waveshare_RP2350B_Plus_W,Library:Waveshare_RP2350B_Plus_W_Socket,Project-local custom footprint
+U2,Library:SN74LVC4245APWR,Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm,Bundled KiCad standard footprint
+U3,Library:SN74LVC245APWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,Bundled KiCad standard footprint
+U4,Library:SN74LVC245APWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,Bundled KiCad standard footprint
+J5,Library:Analyzer_2x13,Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical,Bundled KiCad standard footprint
+D1,Library:D_Schottky,Diode_SMD:D_SMA,Bundled KiCad standard footprint
+R1,Library:R,Resistor_SMD:R_0603_1608Metric,Bundled KiCad standard footprint
+R2,Library:R,Resistor_SMD:R_0603_1608Metric,Bundled KiCad standard footprint
+C1,Library:C,Capacitor_SMD:C_0603_1608Metric,Bundled KiCad standard footprint
+C2,Library:C,Capacitor_SMD:C_0603_1608Metric,Bundled KiCad standard footprint
+C3,Library:C,Capacitor_SMD:C_0603_1608Metric,Bundled KiCad standard footprint
+C4,Library:C,Capacitor_SMD:C_0603_1608Metric,Bundled KiCad standard footprint
+C5,Library:C,Capacitor_SMD:C_0603_1608Metric,Bundled KiCad standard footprint
+C6,Library:C,Capacitor_SMD:C_0805_2012Metric,Bundled KiCad standard footprint
+C7,Library:C,Capacitor_SMD:C_0805_2012Metric,Bundled KiCad standard footprint
+H1,Library:MountingHole_Isolated,Library:MountingHole_4mm_Isolated,Project-local custom footprint
