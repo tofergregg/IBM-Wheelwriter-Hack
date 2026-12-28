@@ -24,7 +24,8 @@ def sendBytes(ser, bytesToSend):
         ser.write(bytesToSend)
         response = ""
         while True:
-            response += ser.read(10).decode('utf-8')
+            #response += ser.read(10).decode('utf-8')
+            response += ser.read(10)
             #print("resp:"+response)
             if len(response) > 0 and response[-1] == '\4':
                 response = response[:-1] # remove 0x04
@@ -202,7 +203,7 @@ def runServer(ser,port):
             while True:
                 data = connection.recv(DATA_AMOUNT)
                 if data:
-                    # print('received "%s"' % data)
+                    #print('received "%s"' % data)
                     fullData += data
                 else:
                     print('no more data from %s port %s' % client_address)

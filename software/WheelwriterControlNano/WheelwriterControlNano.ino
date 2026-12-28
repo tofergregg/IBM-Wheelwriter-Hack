@@ -6,7 +6,7 @@
          sending data
  */
 
-//#include<PinChangeInt.h>
+//#include <EEPROM.h>
 
 #define LETTER_DELAY 450
 #define CARRIAGE_WAIT_BASE 200
@@ -16,7 +16,6 @@ bool bold = false; // off to start
 bool underline = false; // off to start
 bool reverseText = false; // for printing in reverse
 int LED = 13; // the LED light
-
 
 // on an Arduino Nano, ATmega328, the following will delay roughly 5.25us
 #define pulseDelay() { for (int i=0;i<16;i++) { __asm__ __volatile__("nop\n\t"); } }
@@ -45,7 +44,9 @@ byte asciiTrans[128] =
      
 //     p     q     r     s     t     u     v     w     x     y     z     {     |     }     ~    DEL
      0x5c, 0x52, 0x03, 0x06, 0x5e, 0x5b, 0x53, 0x55, 0x51, 0x58, 0x54, 0x00, 0x00, 0x00, 0x00, 0x00}; // 7
-     
+
+int microspaceCount = 0;
+
 void setup() 
 {
   // initialize serial communication at 115200 bits per second:
@@ -63,17 +64,20 @@ void setup()
   PORTD &= 0b11111011;
 
   //resetTypewriter(); // Arduino resets whenever a new serial connection is made...
+  //microspaceCount = readMicrospacesFromEEPROM();
+
 }
 
 // the loop routine runs over and over again forever:
 void loop() 
 {
       static int charCount = 0;
-      char buffer[70]; // 64 plus a few extra for some run-over commands (e.g., reverse)
+      static int microspaceCount = 0;
+      unsigned char buffer[70]; // 64 plus a few extra for some run-over commands (e.g., reverse)
       uint8_t readLength = 65;
       uint8_t bytesRead = 0;
       uint8_t bufferPos = 0;
-      uint16_t bytesToPrint; 
+      uint16_t bytesToPrint;
 
       if (Serial.available() > 0) {
           // read one byte, and see if it is a command
@@ -97,10 +101,19 @@ void loop()
           //Serial.println(int(command));
           
           if (command == 0) { // text to print
-            // look for next two bytesp
-            Serial.readBytes(buffer,2);
+            // look for next two bytes
+            Serial.readBytes(buffer,3);
             bytesToPrint = buffer[0] + (buffer[1] << 8); // little-endian
-            charCount = printAllChars(buffer,bytesToPrint,charCount);
+            int spacing = buffer[2];
+            microspaceCount = microspaceCount + bytesToPrint * spacing;
+            //writeMicrospacesToEEPROM(microspaceCount);
+
+            //Serial.write(0x04); // terminate with 0x04 (end of transmission) 
+            charCount = printAllChars(buffer,bytesToPrint,charCount, spacing);
+            Serial.print("microspaceCount: ");
+            Serial.println(microspaceCount);
+            Serial.write(0x04);
+            delay(LETTER_DELAY);
           }
           else if (command == 1) { // image to print
             //Serial.println("image");
@@ -114,17 +127,55 @@ void loop()
           } else if (command == 4) {
             // reset the typewriter so we know we are on the begining of a line
             resetTypewriter();
+            //writeMicrospacesToEEPROM(0);
+            microspaceCount = 0;
             bold = underline = reverseText = false;
-            Serial.println("ok");
+            Serial.println("reset");
+            Serial.write(0x04); // terminate with 0x04 (end of transmission) 
           } else if (command == 5) {
-            // reserved for future use
-            Serial.println("ok");
+            // position cursor horizontally and vertically from current position
+            // we expect four more bytes, as follows:
+            // byte 0: little end of 2-byte horizontal value
+            // byte 1: big end of 2-byte horizontal value
+            //
+            // byte 2: little end of 2-byte vertical value
+            // byte 3: big end of 2-byte vertical value
+
+            // Negative values will be in two's complement format for 16-bit int values
+            
+            Serial.readBytes(buffer,4);
+            int horizontal = buffer[0] + (buffer[1] << 8); // little-endian
+
+            int vertical = buffer[2] + (buffer[3] << 8); // little endian
+
+            moveCursor(horizontal,vertical);
+            microspaceCount += horizontal;
+            Serial.println("moved cursor by " + String(horizontal) + 
+                " horizontal microspaces and " + String(vertical) + " vertical microspaces");
+            Serial.write(0x04); // terminate with 0x04 (end of transmission) 
+
           } else if (command == 6) {
-            // reserved for future use
-            Serial.println("ok");
+            // returns the cursor to the beginning of the line, based on microspaceCount
+            // also moves the cursor vertically by the amount given in the next two bytes
+            Serial.readBytes(buffer,2);
+            // int vertical = buffer[0] + (buffer[1] << 8); // little endian
+            int vertical = (int16_t)(buffer[0] + (buffer[1] << 8)); // little endian, interpret as signed
+            
+            moveCursor(-microspaceCount, vertical);
+            Serial.print("sent cursor to beginning of line with ");
+            Serial.print(-microspaceCount);
+            Serial.println(" microspaces");
+            Serial.write(0x04); // terminate with 0x04 (end of transmission) 
+            //writeMicrospacesToEEPROM(0);
+            microspaceCount = 0;
           } else if (command == 7) {
             beepTypewriter(); 
             Serial.println("ok");
+          } else if (command == 8) {
+            // report on microspaceCount
+            Serial.print("microspaceCount: ");
+            Serial.println(microspaceCount);
+            Serial.write(0x04); // terminate with 0x04 (end of transmission) 
           }
           else {
             charCount = printOne(command,charCount);
@@ -132,6 +183,7 @@ void loop()
           digitalWrite(LED,0); // turn off LED when we are finished processing
       }
       // button for testing
+      /*
       byte button = digitalRead(4);
       if (button == 0) {
         //printOne("a",1);   
@@ -147,52 +199,9 @@ void loop()
         digitalWrite(13,1); // led
         delay(100);
         digitalWrite(13,0);    
-        resetTypewriter();
-
-        //print_str("aaaaaaaaaaaa");
-        
-        /*print_str("This is the symphony that schubert never finished!");
-        send_return(50);
-
-        print_str("\"the quick brown fox jumps over the lazy dog.\"");
-        send_return(46);*/
-
-        /*print_str("ABC");
-        send_return(3);
-
-        print_str("55555");
-        send_return(5);
-
-        print_str("1234567890");
-        send_return(10);
-        
-        print_str("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-        send_return(26);
-
-        print_str("1234567890");
-        send_return(10);
-
-        print_str(",./?");
-        send_return(4);*/
-
-        //print_str("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
-        //send_return(52);
-
-        //print_str("done.");
-        //send_return(5);
-
-        //print_strln("The quick brown fox jumps over the lazy dog.");
-        /*
-        sendByteOnPin(0b00000000);
-        delayMicroseconds(60);*/
-        /////////////
-        //PORTD &= 0b11111011;
-        //Bean.setLed(255, 0, 0);
-        //Bean.sleep(10);
-        //Bean.setLed(0,0,0); 
-      }
+        resetTypewriter(); 
+      }*/
       delay(10);
-      //Bean.sleep(10);  
 }
 
 int printOne(int charToPrint, int charCount) {
@@ -212,7 +221,7 @@ int printOne(int charToPrint, int charCount) {
     else if (charToPrint == 128 or charToPrint == 129) {
         paper_vert((charToPrint == 128 ? 0 : 1),8); // full line up/down
     }
-    else if (charToPrint == 4) { // micro-down, ctrl-d is 4
+    else if (charToPrint == 133) { // micro-down, ctrl-d is 4
         paper_vert(1,1);
     }
     else if (charToPrint == 21) { // micro-up, ctrl-u is 21
@@ -239,7 +248,9 @@ int printOne(int charToPrint, int charCount) {
     }
     else {
         //Serial.println("about to print");
-        send_letter(asciiTrans[charToPrint]);
+        //send_letter(asciiTrans[charToPrint]);
+        send_letter_without_space(asciiTrans[charToPrint]);
+
         charCount++;
     }
     
@@ -254,7 +265,7 @@ int printOne(int charToPrint, int charCount) {
 
 int printAllChars(char buffer[], 
                   uint16_t bytesToPrint, 
-                  int charCount) {
+                  int charCount, int spacing) {
     uint8_t readLength = 65;
     bool fastPrinting = false;
     uint16_t bytesPrinted = 0;
@@ -274,7 +285,6 @@ int printAllChars(char buffer[],
           if (millis() - startTime > 5000) {
             timeout = true;
           }
-          //Bean.sleep(10);
           delay(10);
         }
         if (timeout) {
@@ -287,7 +297,7 @@ int printAllChars(char buffer[],
           break;
         }
         bytesRead = Serial.readBytes(buffer, readLength-1);
-        Serial.println(bytesRead);
+        //Serial.println(bytesRead);
         bufferPos = 0;
         while (bufferPos < bytesRead) {
           // print all the bytes
@@ -321,7 +331,8 @@ int printAllChars(char buffer[],
                     fastTextInit();
                     fastPrinting = true;
                 }
-                fastTextChars(buffer + bufferPos, 1);
+                fastTextChars(buffer + bufferPos, 1, spacing);
+
                 if (reverseText) {
                     charCount--;
                     if (charCount < 0) {
@@ -346,7 +357,6 @@ int printAllChars(char buffer[],
     if (fastPrinting) {
       fastTextFinish();
     }
-    Serial.println();
     return charCount;
 }
 
@@ -595,6 +605,35 @@ void send_letter(int letter) {
     //delay(LETTER_DELAY); // before next character
 }
 
+void send_letter_without_space(int letter) {
+    sendByte(0b100100001);
+    sendByte(0b000001011);
+    sendByte(0b100100001);
+    sendByte(0b000000011);
+    sendByte(letter);
+    if (underline) {
+      sendByte(0b000000000); // no space
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000000011);
+      sendByte(asciiTrans['_']);
+    }
+    if (bold) {
+      sendByte(0b000000001); // one microspace
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000000011);
+      sendByte(letter);
+      sendByte(0b000001001);
+    } else {
+      // not bold
+      sendByte(0b000000000); // spacing for one character
+    }
+    //delay(LETTER_DELAY); // before next character
+}
+
 void letterNoSpace(int letter) {
     sendByte(0b100100001);
     sendByte(0b000001011);
@@ -618,8 +657,8 @@ void letterMicrospace(int letter) {
 void paper_vert(int direction) {
   // 0 == up
   // 1 == down
-  // 4 == micro-down
-  // 21 == micro-up
+  // 4 == micro-down (paper down)
+  // 21 == micro-up (paper up)
   sendByte(0b100100001);
   sendByte(0b000001011);
   sendByte(0b100100001);
@@ -642,15 +681,29 @@ void paper_vert(int direction) {
 void paper_vert(int direction, int microspaces) {
     // 0 == up
     // 1 == down
-    sendByte(0b100100001);
-    sendByte(0b000001011);
-    sendByte(0b100100001);
-    sendByte(0b000000101);
-    sendByte((direction << 7) | (microspaces << 1));
-    
-    sendByte(0b100100001);
-    sendByte(0b000001011);
-    //delay(LETTER_DELAY + LETTER_DELAY / 10 * microspaces/5);
+
+    // can only send up to 127 at a time
+    while (microspaces > 127) {
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000000101);
+      //sendByte((direction << 7) | (microspaces << 1));
+      sendByte((direction << 7) | 127);
+  
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      
+      delay(LETTER_DELAY);
+      microspaces -= 127;
+    }
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000000101);
+      sendByte((direction << 7) | microspaces);
+      sendByte(0b100100001);
+      sendByte(0b000001011);
 }
 
 void backspace_no_correct() {
@@ -684,32 +737,92 @@ void send_return(int numChars) {
     sendByte(0b000000111);
     sendByte(0b100100001);
 
-    /*if (numChars <= 23 || numChars >= 26) {*/
-        sendByte(0b000000110);
+    sendByte(0b000000110);
 
-        // We will send two bytes from a 10-bit number
-        // which is numChars * 5. The top three bits
-        // of the 10-bit number comprise the first byte,
-        // and the remaining 7 bits comprise the second
-        // byte, although the byte needs to be shifted
-        // left by one (not sure why)
-        // the numbers are calculated above for timing reasons
-        sendByte(byte1);
-        sendByte(byte2); // each char is worth 10
-        sendByte(0b100100001);
-        // right now, the platten is moving, maybe?
+    // We will send two bytes from a 10-bit number
+    // which is numChars * 5. The top three bits
+    // of the 10-bit number comprise the first byte,
+    // and the remaining 7 bits comprise the second
+    // byte, although the byte needs to be shifted
+    // left by one (not sure why)
+    // the numbers are calculated above for timing reasons
+    sendByte(byte1);
+    sendByte(byte2); // each char is worth 10
+    sendByte(0b100100001);
+    // right now, the platten is moving, maybe?
+    
+    sendByte(0b000000101);
+    sendByte(0b010010000);
 
-    /*} else if (numChars <= 25) {
-        // not sure why this is so different
-        sendByte(0b000001101);
-        sendByte(0b000000111);
-        sendByte(0b100100001);
-        sendByte(0b000000110);
-        sendByte(0b000000000);
-        sendByte(numChars * 10);
-        sendByte(0b100100001);
-        // right now, the platten is moving, maybe?
-    }*/
+    // wait for carriage 
+    //delay(CARRIAGE_WAIT_BASE + CARRIAGE_WAIT_MULTIPLIER * numChars);
+}
+
+void horiz_space(int microspaces) {
+    int neg = 0;
+    if (microspaces > 0) {
+      neg = 0b10000000;
+    } else {
+      microspaces = -microspaces;
+    }
+    
+    int byte1 = microspaces >> 8;
+    int byte2 = microspaces & 0xff;
+    
+    sendByte(0b100100001);
+    sendByte(0b000001011);
+    sendByte(0b100100001);
+    sendByte(0b000001101);
+    sendByte(0b000000111);
+    sendByte(0b100100001);
+
+    sendByte(0b000000110);
+
+    // We will send two bytes from a 10-bit number
+    // which is numChars * 5. The top three bits
+    // of the 10-bit number comprise the first byte,
+    // and the remaining 7 bits comprise the second
+    // byte, although the byte needs to be shifted
+    // left by one (not sure why)
+    // the numbers are calculated above for timing reasons
+    sendByte(neg | byte1);
+    sendByte(byte2); // each char is worth 10
+    sendByte(0b100100001);
+    // right now, the platten is moving, maybe?
+    
+    //sendByte(0b000000101);
+    sendByte(0b010010000);
+
+    // wait for carriage 
+    //delay(CARRIAGE_WAIT_BASE + CARRIAGE_WAIT_MULTIPLIER * numChars);
+}
+
+
+void send_return_microspaces(int numSpaces) {
+    // calculations for further down
+    int byte1 = (numSpaces) >> 7;
+    int byte2 = ((numSpaces) & 0x7f) << 1;
+    
+    sendByte(0b100100001);
+    sendByte(0b000001011);
+    sendByte(0b100100001);
+    sendByte(0b000001101);
+    sendByte(0b000000111);
+    sendByte(0b100100001);
+
+    sendByte(0b000000110);
+
+    // We will send two bytes from a 10-bit number
+    // which is numChars * 5. The top three bits
+    // of the 10-bit number comprise the first byte,
+    // and the remaining 7 bits comprise the second
+    // byte, although the byte needs to be shifted
+    // left by one (not sure why)
+    // the numbers are calculated above for timing reasons
+    sendByte(byte1);
+    sendByte(byte2); // each char is worth 10
+    sendByte(0b100100001);
+    // right now, the platten is moving, maybe?
     
     sendByte(0b000000101);
     sendByte(0b010010000);
@@ -747,21 +860,37 @@ void correct_letter(int letter) {
 
 void micro_backspace(int microspaces) {
     // 10 microspaces is one space
-    sendByte(0b100100001);
-    sendByte(0b000001110);
-    sendByte(0b011010000);
-    sendByte(0b100100001);
-    sendByte(0b000001011);
-    sendByte(0b100100001);
-    sendByte(0b000001101);
-    sendByte(0b000000100);
-    sendByte(0b100100001);
-    sendByte(0b000000110);
-    sendByte(0b000000000);
-    //sendByte(microspaces * 3);
-    sendByte(microspaces);
-    //delay(CARRIAGE_WAIT_BASE + CARRIAGE_WAIT_MULTIPLIER * microspaces / 5);
-    //sendByte(0b000000010);
+
+    // max is 255
+    while (microspaces > 255) {
+      sendByte(0b100100001);
+      sendByte(0b000001110);
+      sendByte(0b011010000);
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000001101);
+      sendByte(0b000000100);
+      sendByte(0b100100001);
+      sendByte(0b000000110);
+      sendByte(0b000000000);
+      sendByte(0xff);
+      delay(LETTER_DELAY);
+      microspaces -= 255;
+      //sendByte(0b000000010);
+    }
+      sendByte(0b100100001);
+      sendByte(0b000001110);
+      sendByte(0b011010000);
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000001101);
+      sendByte(0b000000100);
+      sendByte(0b100100001);
+      sendByte(0b000000110);
+      sendByte(0b000000000);
+      sendByte(microspaces);
     /*
     sendByte(0b100100001);
     
@@ -771,23 +900,41 @@ void micro_backspace(int microspaces) {
     sendByteOnPin(0b000001011);*/
 }
 
-void forwardSpaces(int num_microspaces) {
-    // five microspaces is one real space
-    sendByte(0b100100001);
-    sendByte(0b000001110);
-    sendByte(0b010010110);
-    sendByte(0b100100001);
-    sendByte(0b000001011);
-    sendByte(0b100100001);
-    sendByte(0b000001101);
-    sendByte(0b000000110);
-    sendByte(0b100100001);
-    sendByte(0b000000110);
-    
-    sendByte(0b010000000);
-    //sendByte(0b001111100);
-    sendByte(num_microspaces * 3);
-    //delay(LETTER_DELAY + LETTER_DELAY / 10 * num_microspaces / 5);
+void forwardSpaces(int microspaces) {
+    // ten microspaces is one real space
+    // max is 255
+    while (microspaces > 255) {
+      sendByte(0b100100001);
+      sendByte(0b000001110);
+      sendByte(0b010010110);
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000001101);
+      sendByte(0b000000110);
+      sendByte(0b100100001);
+      sendByte(0b000000110);
+      
+      sendByte(0b010000000);
+      //sendByte(0b001111100);
+      sendByte(0xff);
+      delay(LETTER_DELAY);
+      microspaces-=255;
+    }
+      sendByte(0b100100001);
+      sendByte(0b000001110);
+      sendByte(0b010010110);
+      sendByte(0b100100001);
+      sendByte(0b000001011);
+      sendByte(0b100100001);
+      sendByte(0b000001101);
+      sendByte(0b000000110);
+      sendByte(0b100100001);
+      sendByte(0b000000110);
+      
+      sendByte(0b010000000);
+      //sendByte(0b001111100);
+      sendByte(microspaces);
 }
 
 void spin() {
@@ -839,7 +986,7 @@ void fastTextInit() {
     sendByte(0b010000000);
     sendByte(0b000000000);
 }
-void fastTextChars(char *s, int length) {
+void fastTextChars(char *s, int length, int spacing) {
     // letters start here
     for (int i=0; i < length; i++) {
         sendByte(0b100100001);
@@ -870,7 +1017,8 @@ void fastTextChars(char *s, int length) {
                 micro_backspace(0b1010); // full space back
             } else {
             // full space
-            sendByte(0b000001010);
+            //sendByte(0b000001010);
+            sendByte(spacing);
             }
         }
     }
@@ -949,5 +1097,30 @@ void beepTypewriter() {
   sendByte(0b000001011);
   */
 }
+
+void moveCursor(int horizontal, int vertical) {
+   // move horizontally first
+   horiz_space(horizontal);
+
+   // move vertically
+   // (forgot why these commands are not symmetrical...)
+   if (vertical > 0) {
+    paper_vert(1,vertical);
+   } else {
+    paper_vert(0,-vertical);
+   }
+}
+
+/*
+int readMicrospacesFromEEPROM() {
+    return EEPROM.read(0) + (EEPROM.read(1) << 8);
+}
+
+void writeMicrospacesToEEPROM(int m) {
+    // write little endian to bytes 0,1
+    EEPROM.update(0,m & 0xff);
+    EEPROM.update(1,(m >> 8) & 0xff);
+}
+*/
 
 

@@ -76,6 +76,73 @@ static void handle_write(const ww_write_t *w) {
     }
 }
 
+/* trace: sample the address of every bus cycle for a moment and print the
+ * busiest ones. A CPU stuck in a loop (a failed self-test, or waiting for a
+ * sensor) shows up as a handful of addresses with most of the samples; look
+ * them up in the ROM. Each sample is taken while ALE is high, when AD0-7 and
+ * A16-19 carry the address. Memory addresses are 20-bit linear; I/O cycles
+ * are listed separately by port. */
+#define TRACE_SAMPLES 32768
+static uint32_t trace_buf[TRACE_SAMPLES];
+
+static int cmp_u32(const void *a, const void *b) {
+    uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    return x < y ? -1 : x > y;
+}
+
+static void cmd_trace(void) {
+    const uint32_t ale = 1u << WW_PIN_ALE, iom = 1u << WW_PIN_IO_M;
+    unsigned n = 0;
+    absolute_time_t give_up = make_timeout_time_ms(500);
+    while (n < TRACE_SAMPLES && !time_reached(give_up)) {
+        uint32_t spin = 0;
+        while (!(gpio_get_all() & ale))
+            if (++spin > 200000) goto done;          /* bus not running */
+        uint32_t s = gpio_get_all();
+        trace_buf[n++] = (s & 0xFFFFFu) | ((s & iom) ? 0x100000u : 0);
+        spin = 0;
+        while (gpio_get_all() & ale)
+            if (++spin > 200000) goto done;          /* ALE stuck high */
+    }
+done:
+    watchdog_update();
+    if (n == 0) {
+        printf("#T no bus cycles seen (is the typewriter on?)\n");
+        return;
+    }
+    qsort(trace_buf, n, sizeof trace_buf[0], cmp_u32);
+    /* Walk the sorted samples run by run, keeping the 24 longest runs. */
+    enum { TOP = 24 };
+    uint32_t top_val[TOP], top_cnt[TOP];
+    unsigned ntop = 0, runs = 0;
+    for (unsigned i = 0; i < n;) {
+        unsigned j = i;
+        while (j < n && trace_buf[j] == trace_buf[i]) j++;
+        uint32_t cnt = j - i, val = trace_buf[i];
+        runs++;
+        i = j;
+        if (ntop < TOP) { top_val[ntop] = val; top_cnt[ntop] = cnt; ntop++; }
+        else {
+            unsigned lo = 0;
+            for (unsigned k = 1; k < TOP; k++) if (top_cnt[k] < top_cnt[lo]) lo = k;
+            if (cnt > top_cnt[lo]) { top_val[lo] = val; top_cnt[lo] = cnt; }
+        }
+    }
+    printf("#T %u samples, %u different addresses; busiest:\n", n, runs);
+    for (unsigned k = 0; k < ntop; k++) {           /* print largest first */
+        unsigned best = k;
+        for (unsigned q = k + 1; q < ntop; q++) if (top_cnt[q] > top_cnt[best]) best = q;
+        uint32_t tv = top_val[k], tc = top_cnt[k];
+        top_val[k] = top_val[best]; top_cnt[k] = top_cnt[best];
+        top_val[best] = tv; top_cnt[best] = tc;
+        if (top_val[k] & 0x100000u)
+            printf("#T io  port %04lx  %5lu\n", (unsigned long)(top_val[k] & 0xFFFFu), (unsigned long)top_cnt[k]);
+        else
+            printf("#T mem %05lx       %5lu\n", (unsigned long)top_val[k], (unsigned long)top_cnt[k]);
+    }
+    printf("#T end\n");
+}
+
 static void cmd_regions(char *args) {
     ww_region_t r[WW_DUMP_MAX_REGIONS];
     unsigned n = 0;
@@ -150,9 +217,23 @@ static void handle_command(char *line) {
     } else if (strncmp(line, "pitch ", 6) == 0) {
         ww_rpc_set_pitch((uint8_t)strtoul(line + 6, NULL, 10));
         printf("#OK pitch %u units\n", (unsigned)ww_rpc_pitch());
+    } else if (strncmp(line, "halfduplex", 10) == 0 && (line[10] == 0 || line[10] == ' ')) {
+        /* halfduplex on|off: keys are reported (#K) but the typewriter does
+         * not act on them. The rpc module reads bit 0 of 8000:7E70. */
+        static bool half;
+        if (line[10] == ' ') {
+            half = strcmp(line + 11, "on") == 0;
+            ww_bus_poke_rom(0x7E70, half ? 1 : 0);
+        }
+        printf("#OK halfduplex %s\n", half ? "on" : "off");
     } else if (strncmp(line, "rtladj ", 7) == 0) {
         ww_rpc_set_rtl_adjust((int16_t)strtol(line + 7, NULL, 10));
         printf("#OK rtladj %d units\n", (int)ww_rpc_rtl_adjust());
+    } else if (strcmp(line, "trace") == 0) {
+        cmd_trace();
+    } else if (strcmp(line, "resync") == 0) {
+        ww_bus_resync();
+        printf("#OK resync\n");
     } else if (strcmp(line, "nl") == 0) {
         printf("#OK nl queued %lu calls\n", (unsigned long)ww_rpc_newline());
     } else if (strncmp(line, "print ", 6) == 0) {
@@ -199,16 +280,35 @@ void isr_hardfault(void) {
         __asm volatile("nop");
 }
 
-/* True if ALE toggled during a short poll. The bus runs an 800 ns cycle while
- * the typewriter is on, so 20 us is plenty. */
+/* True if the typewriter's bus is running: ALE must toggle at least 40 times
+ * in 100 us. The bus runs an 800 ns cycle (about 250 transitions in 100 us);
+ * while the typewriter is off ALE floats, and noise can toggle it now and
+ * then, which a single-edge test would mistake for a running bus. */
 static bool bus_active(void) {
     const uint32_t ale = 1u << WW_PIN_ALE;
-    uint32_t first = gpio_get_all() & ale;
-    absolute_time_t end = make_timeout_time_us(20);
-    while (!time_reached(end))
-        if ((gpio_get_all() & ale) != first)
-            return true;
+    uint32_t last = gpio_get_all() & ale;
+    unsigned toggles = 0;
+    absolute_time_t end = make_timeout_time_us(100);
+    while (!time_reached(end)) {
+        uint32_t now = gpio_get_all() & ale;
+        if (now != last) {
+            last = now;
+            if (++toggles >= 40)
+                return true;
+        }
+    }
     return false;
+}
+
+/* True if ww_drive's FIFO stays full: the bus state machines are out of step
+ * (see ww_bus_resync). In step, the FIFO holds 0 or 1 entries. */
+static bool bus_out_of_step(void) {
+    for (int i = 0; i < 8; i++) {
+        if (ww_bus_drive_backlog() < 4)
+            return false;
+        busy_wait_us(5);
+    }
+    return true;
 }
 
 int main(void) {
@@ -239,6 +339,10 @@ int main(void) {
         }
     }
     ww_bus_load_rom(image, image_len);
+    /* The window beyond the image reads FFh, and the rpc module treats bit 0
+     * of 8000:7E70 as "swallow keys". Start in full duplex. */
+    if (image_is_rpc)
+        ww_bus_poke_rom(0x7E70, 0x00);
     if (!image_is_dump)
         ww_lpt_init(WW_IRQ_PIN);
 
@@ -247,6 +351,8 @@ int main(void) {
      * CPU keeps running. Once the bus has been active and then stops for a
      * second, reboot: USB re-enumerates and the host tools can reconnect. */
     bool bus_seen = false;
+    uint32_t resyncs = 0;
+    (void)resyncs;
     absolute_time_t bus_last = get_absolute_time();
     absolute_time_t next_bus_check = make_timeout_time_ms(100);
     for (;;) {
@@ -263,10 +369,24 @@ int main(void) {
             ww_rpc_poll();
         watchdog_update();
         if (time_reached(next_bus_check)) {
-            next_bus_check = make_timeout_time_ms(100);
+            /* Every 10 ms until the bus starts, so we resync well before the
+             * boot ROM looks for option modules; then every 100 ms. */
+            next_bus_check = make_timeout_time_ms(bus_seen ? 100 : 10);
             if (bus_active()) {
-                if (!bus_seen)
-                    printf("#P bus started\n");
+                if (!bus_seen) {
+                    /* Noise on the floating bus while the typewriter was off
+                     * may have put the state machines out of step. */
+                    ww_bus_resync();
+                    printf("#P bus started: state machines resynchronized\n");
+                }
+#ifndef WW_LISTEN_ONLY
+                else if (bus_out_of_step()) {
+                    ww_bus_resync();
+                    resyncs++;
+                    printf("#P bus state machines were out of step: resynchronized (%lu)\n",
+                           (unsigned long)resyncs);
+                }
+#endif
                 bus_seen = true;
                 bus_last = get_absolute_time();
             } else if (bus_seen &&

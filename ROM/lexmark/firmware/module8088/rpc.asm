@@ -19,11 +19,14 @@
 ;   8000:7E50  seq    written last: the reply is complete
 ;
 ; Keystrokes: we also hook INT 4Ah, the typewriter's keyboard service
-; (4000:009E). Its AH=00 call takes the next key from the keyboard buffer and
-; returns AH bit 5 set when there is none. Every call is passed to the original
+; (4000:009E). Its AH=00 call takes the next key from the keyboard buffer;
+; with none waiting it returns AX=2000h. Every call is passed to the original
 ; handler, which we keep in the spare vector F8h. When AH=00 returns a key, we
 ; write the returned registers into the window, where the board captures them:
 ;   8000:7E60  AX, BX   (words; the write to 7E63 = BH comes last)
+; When the board sets bit 0 of 8000:7E70 in the image it serves (half-duplex
+; mode), the key is reported but the caller is told there was none
+; (AX=2000h), so the typewriter does not act on it.
 ; AL is the key's character code, BH the raw key code (bit 7 = release).
 ; The typewriter's own handling of the key is unchanged.
 ;
@@ -47,6 +50,7 @@ VEC_7D      equ 7Dh * 4
 VEC_4A      equ 4Ah * 4
 VEC_KBD_OLD equ 0F8h * 4        ; spare vector: the original INT 4Ah
 MB_KEY      equ 7E60h
+MB_CTRL     equ 7E70h           ; poked by the board: bit 0 = swallow keys
 MB_REQ         equ 7E00h
 MB_REP         equ 7E40h
 PORT_CTRL   equ 331h
@@ -58,7 +62,7 @@ header:
         dw      LEN_PARAS
         jmp     near entry      ; offset 6
         db      0, 0, 0, 0
-        db      'WW rpc module 2', 0
+        db      'WW rpc module 3', 0
 
         times   0C0h - ($ - $$) db 0
 params:
@@ -103,8 +107,15 @@ kbd:
         jnz     .pass
         int     0F8h
         pushf
-        test    ah, 20h         ; set: no key waiting
+        ; A key came back if AL (its character) is nonzero, as the typewriter's
+        ; own loop (F000:012E) tests, or if AH bit 5 is clear. AH bit 5 alone
+        ; is not "no key": it is set whenever the buffer is now empty,
+        ; including after returning the last key. No key at all is AX=2000h.
+        test    al, al
+        jnz     .report
+        test    ah, 20h
         jnz     .done
+.report:
         push    ds
         push    ax
         mov     ax, WIN_SEG
@@ -112,7 +123,10 @@ kbd:
         pop     ax
         mov     [MB_KEY], ax
         mov     [MB_KEY + 2], bx ; BH (7E63) last: the board reports on it
+        test    byte [MB_CTRL], 1 ; swallow keys? (set by the board)
         pop     ds
+        jz      .done
+        mov     ax, 2000h       ; tell the caller there was no key
 .done:
         popf
         retf    2

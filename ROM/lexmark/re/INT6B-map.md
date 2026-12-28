@@ -105,11 +105,14 @@ Traced 2026-12-14. **solid** unless marked.
 
 - **Hardware:** keys arrive as bytes on **port EFh**, on interrupt line 4 (INT 7Ch, handler 4000:03D1). The handler stores each byte in a ring buffer at 0600:0C72–0CB1 (write pointer `[0C63]`, read pointer `[0C65]`, both counting down). Bit 7 of the byte is the key release.
 - **Service:** **INT 4Ah** (4000:009E; its vector is set from the table at E000:0700). By AH:
-  - 00: take the next key. Returns AH bit 5 set (AX=2000h) when the buffer is empty. Otherwise the raw code is translated through INT 3Ah AH=04 and AH=05, and the call returns AL = character code, AH = flags, BH = raw key code `[0C6D]`, BL = flags. It also handles typematic repeat through INT 6Ah, and Code-key and shift states in `[0C5B]`.
+  - 00: take the next key. Returns AX=2000h when the buffer is empty. Otherwise the raw code is translated through INT 3Ah AH=04 and AH=05, and the call returns AL = character code, AH = flags, BH = raw key code `[0C6D]`, BL = flags. It also handles typematic repeat through INT 6Ah, and Code-key and shift states in `[0C5B]`.
   - 01: returns `[0C5B]` in AX (state) and `[0C67]` in BX.
   - 02: sets `[0C5B]` = AL. 03: sets `[0C67]` = BX. 04 and 05: set and clear bit 3 of `[0C5C]`.
 - **Who reads keys:** the typewriter's main code (F000:0120, F000:218A, E000:09DA and others) and the IBM printer module (11 calls, e.g. 8000:1E53). The module takes over INT 4Ah AH=00 while printing, which is why typing stops with the real card.
-- **Capture:** the rpc module (version 2) hooks INT 4Ah, keeps the original in vector F8h, passes every call through, and writes AX and BX of every key that AH=00 returns into the window at 8000:7E60. The board prints them as `#K` lines. That AL is EBCDIC is **likely**, not confirmed.
+- **What AH=00 returns** (confirmed on hardware): **BH** = physical key code, bit 7 = release (only some keys report one). **AL** = the character in EBCDIC with Shift applied; 2Bh for a function or modifier key; 1Bh for a Code combination, with **BL** = the Code function value (Code+H gave 88h, Code+7 gave F7h). **AH** bit 1 = Shift held; bit 5 = the buffer is now empty (also set when the last key is returned, so it does not mean "no key"; no key is AX=2000h, and the typewriter's own loop tests AL ≠ 0). Holding a key repeats it.
+- **Key codes:** Space 47h, Tab 4Ah, Correct 4Fh, Backspace 50h, Return 55h, Up 56h, Left 57h, Down 6Dh, Right 6Fh, Shift 5Fh, Code 67h.
+- **Layout table:** 0000:0E22 in RAM (ROM copy at 4000:0D4D, which differs in a few symbol positions): 128 EBCDIC bytes, key codes 00h–3Fh unshifted then 40h–7Fh shifted; 00 = not a character key.
+- **Capture:** the rpc module (version 2) hooks INT 4Ah, keeps the original in vector F8h, passes every call through, and writes AX and BX of every key that AH=00 returns (AL ≠ 0, or AH bit 5 clear) into the window at 8000:7E60. The board prints them as `#K` lines.
 
 ## INT 6Ch: not decoded yet
 

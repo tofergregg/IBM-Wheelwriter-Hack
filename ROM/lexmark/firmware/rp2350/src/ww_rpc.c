@@ -78,6 +78,71 @@ static void poke16(uint32_t off, uint16_t v) {
     ww_bus_poke_rom(off + 1, v >> 8);
 }
 
+/* Keys, as INT 4Ah AH=00 returns them (decoded from logs, 2026-12-14):
+ *   BH = physical key code, bit 7 set = release (only some keys report one).
+ *   AL = the character in EBCDIC for character keys (Shift already applied);
+ *        2Bh for a function or modifier key; 1Bh for a Code combination,
+ *        with BL = the Code function value.
+ *   AH = flags: bit 1 = Shift held, bit 5 = keyboard buffer now empty.
+ * Releases and the Shift and Code keys themselves are not reported. */
+static const char *key_name(uint8_t code) {
+    switch (code) {
+    case 0x47: return "space";
+    case 0x4A: return "tab";
+    case 0x4F: return "correct";
+    case 0x50: return "backspace";
+    case 0x55: return "return";
+    case 0x56: return "up";
+    case 0x57: return "left";
+    case 0x6D: return "down";
+    case 0x6F: return "right";
+    case 0x5F: return "shift";
+    case 0x67: return "code";
+    default:   return NULL;
+    }
+}
+
+/* Character keys 00h-3Fh, unshifted, in EBCDIC: the typewriter's layout table
+ * at 0000:0E22 in RAM (the shifted half follows at 0E62; a ROM copy is at
+ * 4000:0D4D). 00 = not a character key. Used to name Code combinations. */
+static const uint8_t key_layout[0x40] = {
+    0x8f, 0xf1, 0x98, 0x00, 0x81, 0x00, 0xa9, 0xb5, 0x00, 0xf2, 0xa6, 0x00, 0xa2, 0x00, 0xa7, 0x00,
+    0x00, 0xf3, 0x85, 0x00, 0x84, 0x00, 0x83, 0x00, 0xf5, 0xf4, 0x99, 0xa3, 0x86, 0x87, 0xa5, 0x82,
+    0xf6, 0xf7, 0xa4, 0xa8, 0x91, 0x88, 0x94, 0x95, 0x7e, 0xf8, 0x89, 0x5a, 0x92, 0x00, 0x6b, 0x00,
+    0x00, 0xf9, 0x96, 0x00, 0x93, 0x00, 0x4b, 0x00, 0x60, 0xf0, 0x97, 0xb8, 0x5e, 0x7d, 0xea, 0x61,
+};
+
+static char ebcdic_to_ascii(uint8_t e) {
+    for (int i = 0; i < 0x5f; i++)
+        if (ascii_to_ebcdic[i] == e)
+            return (char)(0x20 + i);
+    return 0;
+}
+
+static void report_key(uint8_t al, uint8_t ah, uint8_t bl, uint8_t bh) {
+    uint8_t code = bh & 0x7f;
+    const char *name = key_name(code);
+    if (bh & 0x80 || code == 0x5F || code == 0x67)
+        return;                                  /* releases, Shift, Code */
+    if (al == 0x1B) {
+        char ch = code < 0x40 ? ebcdic_to_ascii(key_layout[code]) : 0;
+        if (ch)
+            printf("#K code+%c fn=%02x\n", ch, bl);
+        else if (name)
+            printf("#K code+%s fn=%02x\n", name, bl);
+        else
+            printf("#K code key=%02x fn=%02x\n", code, bl);
+    }
+    else if ((al == 0x2B || al == 0x40) && name)
+        printf("#K key %s\n", name);
+    else if (al == 0x2B)
+        printf("#K key key=%02x\n", code);
+    else if (ebcdic_to_ascii(al))
+        printf("#K char %c\n", ebcdic_to_ascii(al));
+    else
+        printf("#K raw AX=%02x%02x BX=%02x%02x\n", ah, al, bh, bl);
+}
+
 void ww_rpc_window_write(uint32_t off, uint8_t data) {
     if (off >= REP_OFFSET && off < REP_OFFSET + sizeof reply) {
         reply[off - REP_OFFSET] = data;
@@ -92,14 +157,8 @@ void ww_rpc_window_write(uint32_t off, uint8_t data) {
             outstanding = false;
     } else if (off >= KEY_OFFSET && off < KEY_OFFSET + sizeof key) {
         key[off - KEY_OFFSET] = data;
-        if (off == KEY_OFFSET + 3) {
-            /* AL = character code, AH = flags, BL = flags, BH = raw key code.
-             * AL is shown as ASCII assuming it is EBCDIC (cp500). */
-            char ch = '?';
-            for (int i = 0; i < 0x5f; i++)
-                if (ascii_to_ebcdic[i] == key[0]) { ch = (char)(0x20 + i); break; }
-            printf("#K AX=%02x%02x BX=%02x%02x char=%c\n", key[1], key[0], key[3], key[2], ch);
-        }
+        if (off == KEY_OFFSET + 3)
+            report_key(key[0], key[1], key[2], key[3]);
     } else {
         printf("log mem %05lx %02x\n", (unsigned long)(0x80000u + off), data);
     }

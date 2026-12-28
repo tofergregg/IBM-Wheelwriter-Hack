@@ -25,6 +25,7 @@
 #include "hardware/gpio.h"
 #include "hardware/pio.h"
 #include "hardware/structs/busctrl.h"
+#include "hardware/sync.h"
 
 #define DRIVE_PIO   pio0
 #define DRIVE_SM    0u
@@ -51,6 +52,10 @@ static uint32_t write_ring[WW_WRITE_RING_ENTRIES] __attribute__((aligned(RING_BY
 static uint32_t ring_read_index;
 
 static int dma_addr_ch = -1, dma_data_ch = -1, dma_ring_ch = -1;
+
+/* Kept so ww_bus_resync() can put every state machine back to its start. */
+static pio_sm_config cfg_drive, cfg_xcvr, cfg_lookup, cfg_write;
+static uint off_xcvr, off_lookup, off_write;
 
 /* RP2350 DMA: a transfer count with MODE=0xF in bits 31:28 never ends. */
 /* Endless mode (top 4 bits = 0xF). The count bits must not be 0: with a
@@ -104,6 +109,7 @@ static bool init_drive_sm(void) {
     for (uint pin = WW_PIN_AD0; pin < WW_PIN_AD0 + 8; pin++)
         pio_gpio_init(DRIVE_PIO, pin);
 
+    cfg_drive = c;
     return pio_sm_init(DRIVE_PIO, DRIVE_SM, ww_drive_wrap_target, &c) == PICO_OK;
 }
 
@@ -121,10 +127,12 @@ static bool init_xcvr_sm(void) {
     if (!pio_can_add_program(XCVR_PIO, &ww_xcvr_program))
         return false;
     uint offset = pio_add_program(XCVR_PIO, &ww_xcvr_program);
+    off_xcvr = offset;
 
     pio_sm_config c = ww_xcvr_program_get_default_config(offset);
     sm_config_set_set_pins(&c, WW_PIN_XCVR_DIR, 1);
     sm_config_set_clkdiv(&c, 1.0f);
+    cfg_xcvr = c;
     if (pio_sm_init(XCVR_PIO, XCVR_SM, offset, &c) != PICO_OK)
         return false;
 
@@ -140,16 +148,17 @@ static bool init_xcvr_sm(void) {
 static bool init_lookup_and_write_sms(void) {
     if (!pio_can_add_program(LOOKUP_PIO, &ww_lookup_program))
         return false;
-    uint off_lookup = pio_add_program(LOOKUP_PIO, &ww_lookup_program);
+    off_lookup = pio_add_program(LOOKUP_PIO, &ww_lookup_program);
     if (!pio_can_add_program(LOOKUP_PIO, &ww_write_program))
         return false;
-    uint off_write = pio_add_program(LOOKUP_PIO, &ww_write_program);
+    off_write = pio_add_program(LOOKUP_PIO, &ww_write_program);
 
     pio_sm_config c = ww_lookup_program_get_default_config(off_lookup);
     sm_config_set_in_pin_base(&c, WW_PIN_AD0);
     sm_config_set_jmp_pin(&c, WW_PIN_IO_M);
     sm_config_set_in_shift(&c, true, false, 32);        /* right, no autopush */
     sm_config_set_clkdiv(&c, 1.0f);
+    cfg_lookup = c;
     if (pio_sm_init(LOOKUP_PIO, LOOKUP_SM, off_lookup + ww_lookup_wrap_target, &c) != PICO_OK)
         return false;
     sm_set_scratch(LOOKUP_PIO, LOOKUP_SM, pio_x, (uint32_t)rom_table >> 16);
@@ -161,6 +170,7 @@ static bool init_lookup_and_write_sms(void) {
     sm_config_set_in_shift(&c, false, false, 32);       /* LEFT, no autopush */
     sm_config_set_out_shift(&c, true, false, 32);
     sm_config_set_clkdiv(&c, 1.0f);
+    cfg_write = c;
     return pio_sm_init(LOOKUP_PIO, WRITE_SM, off_write + ww_write_wrap_target, &c) == PICO_OK;
 }
 
@@ -339,4 +349,68 @@ bool ww_bus_ring_peek(uint32_t *idx, ww_write_t *w) {
     if (w->io)
         w->addr &= 0xffffu;
     return true;
+}
+
+/* Put the bus state machines back in step.
+ *
+ * ww_lookup (which fetches the table entry for each bus cycle) and ww_drive
+ * (which consumes one entry per cycle) only agree while they count the same
+ * ALE pulses. While the typewriter is off its bus lines float, and noise on
+ * ALE can make them count differently; from then on ww_drive answers every
+ * read with the entry for a different cycle. A logic-analyzer probe on ALE
+ * hides this by holding the line at a defined level. Restarting all four
+ * state machines on the same clock cycle, with empty FIFOs, fixes it. */
+void ww_bus_resync(void) {
+#ifndef WW_LISTEN_ONLY
+    gpio_put(WW_PIN_XCVR_OE_N, 1);              /* transceiver off meanwhile */
+#endif
+    uint32_t irqs = save_and_disable_interrupts();
+    pio_sm_set_enabled(DRIVE_PIO, DRIVE_SM, false);
+    pio_sm_set_enabled(LOOKUP_PIO, LOOKUP_SM, false);
+    pio_sm_set_enabled(LOOKUP_PIO, WRITE_SM, false);
+#ifndef WW_LISTEN_ONLY
+    pio_sm_set_enabled(XCVR_PIO, XCVR_SM, false);
+#endif
+    dma_channel_abort(dma_addr_ch);
+    dma_channel_abort(dma_data_ch);
+
+    /* AD0-7 back to inputs, DIR back to listen, no handshake pending. */
+    pio_sm_set_pindirs_with_mask(DRIVE_PIO, DRIVE_SM, 0, 0xffu);
+#ifndef WW_LISTEN_ONLY
+    const uint64_t dir_mask = 1ull << WW_PIN_XCVR_DIR;
+    pio_sm_set_pins_with_mask64(XCVR_PIO, XCVR_SM, dir_mask, dir_mask);
+#endif
+    pio_interrupt_clear(XCVR_PIO, IRQ_DRIVE_REQ);
+    pio_interrupt_clear(XCVR_PIO, IRQ_RELEASE);
+    pio_interrupt_clear(DRIVE_PIO, IRQ_DRIVE_ACK);
+
+    /* pio_sm_init: disable, clear FIFOs, restart, jump to the start. */
+    pio_sm_init(DRIVE_PIO, DRIVE_SM, ww_drive_wrap_target, &cfg_drive);
+    pio_sm_init(LOOKUP_PIO, LOOKUP_SM, off_lookup + ww_lookup_wrap_target, &cfg_lookup);
+    sm_set_scratch(LOOKUP_PIO, LOOKUP_SM, pio_x, (uint32_t)rom_table >> 16);
+    sm_set_scratch(LOOKUP_PIO, LOOKUP_SM, pio_y, (uint32_t)port_table >> 16);
+    pio_sm_init(LOOKUP_PIO, WRITE_SM, off_write + ww_write_wrap_target, &cfg_write);
+#ifndef WW_LISTEN_ONLY
+    pio_sm_init(XCVR_PIO, XCVR_SM, off_xcvr + ww_xcvr_wrap_target, &cfg_xcvr);
+#endif
+
+    /* Re-arm the address channel (endless), then start everything together. */
+    dma_channel_set_trans_count(dma_addr_ch, DMA_ENDLESS, false);
+    dma_channel_start(dma_addr_ch);
+#ifdef WW_LISTEN_ONLY
+    pio_enable_sm_multi_mask_in_sync(XCVR_PIO, 0u, 0u, (1u << LOOKUP_SM) | (1u << WRITE_SM));
+#else
+    pio_enable_sm_multi_mask_in_sync(XCVR_PIO, 1u << DRIVE_SM, 1u << XCVR_SM,
+                                     (1u << LOOKUP_SM) | (1u << WRITE_SM));
+#endif
+    restore_interrupts(irqs);
+#ifndef WW_LISTEN_ONLY
+    gpio_put(WW_PIN_XCVR_OE_N, 0);
+#endif
+}
+
+/* Entries waiting in ww_drive's TX FIFO. In step this stays at 0 or 1; stuck
+ * at 4 (full) means ww_lookup has got ahead. */
+uint32_t ww_bus_drive_backlog(void) {
+    return pio_sm_get_tx_fifo_level(DRIVE_PIO, DRIVE_SM);
 }

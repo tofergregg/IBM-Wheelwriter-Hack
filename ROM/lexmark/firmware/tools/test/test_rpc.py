@@ -114,15 +114,22 @@ def int4a(ah):
     mu.reg_write(UC_X86_REG_CS, seg); mu.reg_write(UC_X86_REG_IP, off)
     mu.emu_start(seg * 16 + off, 0x501, count=10000)
     return [mu.reg_read(r) for r in (UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_DS, UC_X86_REG_SP, UC_X86_REG_FLAGS)]
-for key, expect_report in ((0x0881, True), (0x2000, False)):
+for key, expect_report in ((0x0881, True), (0x2881, True), (0x0800, True), (0x2000, False)):
     mu.mem_write(0x11100, struct.pack('<H', key)); win_writes.clear()
     ax, bx, ds, sp, fl = int4a(0)
     assert (ax, bx, ds, sp) == (key, 0x9C11, 0x0600, 0x7000) and fl & 1, (hex(ax), hex(bx), hex(ds), hex(sp))
     if expect_report:
-        assert win_writes == [(0x7E60, 0x81), (0x7E61, 0x08), (0x7E62, 0x11), (0x7E63, 0x9C)], win_writes
+        assert win_writes == [(0x7E60, key & 0xFF), (0x7E61, key >> 8), (0x7E62, 0x11), (0x7E63, 0x9C)], win_writes
     else:
         assert win_writes == [], win_writes
 win_writes.clear()
 ax, bx, ds, sp, fl = int4a(1)
 assert (ax, bx, sp) == (0x0055, 0x7777, 0x7000) and win_writes == []
-print('PASS: keyboard hook reports keys, passes everything through')
+# Half-duplex: the board sets bit 0 of 7E70; keys are reported but swallowed
+mu.mem_write(0x80000 + 0x7E70, b'\x01')
+mu.mem_write(0x11100, struct.pack('<H', 0x2881)); win_writes.clear()
+ax, bx, ds, sp, fl = int4a(0)
+assert ax == 0x2000 and ds == 0x0600 and sp == 0x7000, hex(ax)
+assert win_writes == [(0x7E60, 0x81), (0x7E61, 0x28), (0x7E62, 0x11), (0x7E63, 0x9C)], win_writes
+mu.mem_write(0x80000 + 0x7E70, b'\x00')
+print('PASS: keyboard hook reports keys, passes everything through, swallows in half-duplex')

@@ -8,6 +8,7 @@ import time
 import serial
 import availablePorts
 import argparse
+import struct
 
 DATA_AMOUNT = 1024
 MAXLINE = 40
@@ -21,7 +22,11 @@ def getArgs():
 
 def sendBytes(ser, bytesToSend):
     try:
-        ser.write(bytesToSend.encode())
+        # Handle both string and bytes input
+        if isinstance(bytesToSend, str):
+            bytesToSend = bytesToSend.encode('utf-8')
+        
+        ser.write(bytesToSend)
         response = ""
         while True:
             response += ser.read(10).decode('utf-8')
@@ -32,37 +37,24 @@ def sendBytes(ser, bytesToSend):
                 break
             time.sleep(0.1)
     except KeyboardInterrupt:
+        response = ""
         pass
     except Exception as ex:
         print("Exception in sendBytes.")
         template = "An exception of type {0} occurred. Arguments:\n{1!r}"
         message = template.format(type(ex).__name__, ex.args)
         print(message)
+        response = ""
     return response
 
 def moveCursor(ser, horizontal, vertical):
     print("Moving cursor %d microspaces horizontally and %d microspaces vertically" % (horizontal, vertical))
-    # The horizontal and vertical microspaces are capped at +-32767
-    # If either value is negative, we will convert it to two's complement
-    # which will be easy to read on the Arduino
-    #
-    # We will convert each value to a 2-byte value in little endian 
-    # format to transfer
-
-    if horizontal < 0:
-        horizontal += 65535 + 1 # two's complement conversion
-    hb0 = horizontal & 0xff # little byte
-    hb1 = (horizontal >> 8) & 0xff # big byte
-
-    if vertical < 0:
-        vertical += 65535 + 1 # two's complement conversion
-    vb0 = vertical & 0xff # little byte
-    vb1 = (vertical >> 8) & 0xff # big byte
-
-    bytesToSend = chr(0x05) + chr(hb0) + chr(hb1) + chr(vb0) + chr(vb1) 
-
+    
+    # Pack as signed 16-bit integers in little-endian format
+    bytesToSend = bytes([0x05]) + struct.pack('<hh', horizontal, vertical)
+    
     response = sendBytes(ser, bytesToSend)
-    return response 
+    return response
 
 def resetTypewriter(ser):
     print("Resetting typewriter...")
@@ -75,15 +67,11 @@ def resetTypewriter(ser):
 
 def returnCursor(ser,vertical):
     print("Returning cursor...")
-    if vertical < 0:
-        vertical += 65535 + 1 # two's complement conversion
-    vb0 = vertical & 0xff # little byte
-    vb1 = (vertical >> 8) & 0xff # big byte
-
-    bytesToSend = chr(0x06) + chr(vb0) + chr(vb1)
+    
+    # Pack as signed 16-bit integer in little-endian format
+    bytesToSend = bytes([0x06]) + struct.pack('<h', vertical)
     response = sendBytes(ser, bytesToSend)
 
-    #response="Returned cursor to beginning of line."
     print(response)
     return response
 
@@ -103,7 +91,8 @@ def sendCharacters(ser, stringToPrint, spacing):
 
     # first two bytes are the file length (max: 65K)
     # sent in little-endian format
-    stringHeader = chr(0x00) + chr(textLen & 0xff) + chr(textLen >> 8) + chr(spacing)
+    # Pack as: command byte (0x00), length as unsigned short, spacing byte
+    stringHeader = bytes([0x00]) + struct.pack('<H', textLen) + bytes([spacing])
 
     try:
         # read MAXLINE characters at a time and send
@@ -112,18 +101,17 @@ def sendCharacters(ser, stringToPrint, spacing):
             stringToPrint = stringToPrint[MAXLINE:]
             if chars == '':
                 break
-            ser.write(bytearray(stringHeader + chars,'utf-8'))
-            stringHeader = ''  # not needed any more
+            # Combine bytes header with encoded string
+            if stringHeader:
+                ser.write(stringHeader + chars.encode('utf-8'))
+                stringHeader = b''  # not needed any more (use bytes literal)
+            else:
+                ser.write(chars.encode('utf-8'))
             if len(stringToPrint) > 0:
-                #print("sleeping")
-                #print("to print: " + stringToPrint)
                 time.sleep(3) # wait for characters to print
-            #sys.stdout.write(chars)
-            #sys.stdout.flush()
         response = ""
         while True:
             response += ser.read(10).decode('utf-8')
-            # print("resp:"+response)
             if len(response) > 0 and response[-1] == '\4':
                 response = response[:-1] # remove '\4' 
                 break

@@ -30,7 +30,7 @@ for idx, byte in enumerate(b):
         b2 += chr(255)
 
 im2 = Image.frombytes('RGB', (im.width, im.height), b2)
-im2.show()
+# im2.show()
 
 # convert to run-length encoded stream
 # Format for bytes: (number of bits low byte)(number of bits high byte)(char to print)
@@ -76,7 +76,8 @@ runs.append((0, 0, 0))  # signal to end the image printing
 # print runs
 # quit()
 
-ser = serial.Serial('/dev/cu.LightBlue-Bean', 57600, timeout=0.1)
+#ser = serial.Serial('/dev/cu.LightBlue-Bean', 57600, timeout=0.1)
+ser = serial.Serial('/dev/tty.usbserial-1410', 57600, timeout=0.1)
 # wait a bit
 time.sleep(0.5)
 

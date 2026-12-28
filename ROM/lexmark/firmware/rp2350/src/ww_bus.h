@@ -70,6 +70,12 @@ uint32_t ww_bus_reads_answered(void);
  * edge counts on ALE, IO/M and /WR from polling the pins for about 1 ms. */
 void ww_bus_print_diag(void);
 
+/* Restart the bus state machines together with empty FIFOs (see ww_bus.c). */
+void ww_bus_resync(void);
+
+/* Entries waiting in ww_drive's TX FIFO (0-4); 4 for long = out of step. */
+uint32_t ww_bus_drive_backlog(void);
+
 /* True if the write is inside the ROM window (our shared-memory mailbox). */
 static inline bool ww_write_in_window(const ww_write_t *w) {
     return !w->io && w->addr >= WW_ROM_WINDOW_BASE &&

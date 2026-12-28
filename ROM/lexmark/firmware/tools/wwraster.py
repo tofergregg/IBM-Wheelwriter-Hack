@@ -8,6 +8,8 @@ The board must be serving module8088/rpc.bin (built with -DWW_ROM_IMAGE=rpc
     pip install pillow pyserial
     python3 wwraster.py photo.jpg --preview out.png     # look first, no board needed
     python3 wwraster.py photo.jpg                       # then print it
+    python3 wwraster.py logo.png --native               # one dot per pixel, as drawn
+    python3 wwraster.py logo.png --native 2             # each pixel a 2 x 2 block of dots
 
 The image is scaled to --width inches, turned to black and white with
 Floyd-Steinberg dithering, and printed row by row, alternating direction.
@@ -41,20 +43,41 @@ def find_port():
     return ports[0]
 
 
-def load_bitmap(path, width_in, dx, dy, threshold, invert, no_dither):
+def flatten(img):
+    """Any mode to 8-bit grey, with transparent areas treated as white paper."""
     from PIL import Image, ImageOps
-    img = Image.open(path)
-    img = ImageOps.exif_transpose(img).convert("L")
+    img = ImageOps.exif_transpose(img)
+    if img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        paper = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        img = Image.alpha_composite(paper, rgba)
+    return img.convert("L")
+
+
+def load_bitmap(path, width_in, dx, dy, threshold, invert, no_dither, native=0):
+    """Image -> rows of booleans (True = strike a dot).
+
+    native=N: no resampling. Each image pixel becomes an N x N block of dots
+    (N=1: one dot per pixel) and is made black or white by --threshold, never
+    dithered, so a hand-made bitmap prints exactly as drawn.
+    Otherwise the image is scaled to width_in inches and dithered."""
+    from PIL import Image, ImageOps
+    img = flatten(Image.open(path))
     if invert:
         img = ImageOps.invert(img)
-    cols = max(1, round(width_in * 120 / dx))
-    # pixel aspect: a pixel is dx/120 in wide and dy/192 in tall
-    rows = max(1, round(img.height / img.width * cols * (dx / 120) / (dy / 192)))
-    img = img.resize((cols, rows), Image.LANCZOS)
-    if no_dither:
+    if native:
+        cols, rows = img.width * native, img.height * native
+        img = img.resize((cols, rows), Image.NEAREST)
         bw = img.point(lambda v: 255 if v >= threshold else 0, mode="1")
     else:
-        bw = img.convert("1")          # Floyd-Steinberg
+        cols = max(1, round(width_in * 120 / dx))
+        # pixel aspect: a pixel is dx/120 in wide and dy/192 in tall
+        rows = max(1, round(img.height / img.width * cols * (dx / 120) / (dy / 192)))
+        img = img.resize((cols, rows), Image.LANCZOS)
+        if no_dither:
+            bw = img.point(lambda v: 255 if v >= threshold else 0, mode="1")
+        else:
+            bw = img.convert("1")          # Floyd-Steinberg
     px = bw.load()
     return [[px[x, y] == 0 for x in range(cols)] for y in range(rows)]
 
@@ -92,21 +115,24 @@ def plan(bitmap, dx, dy, left):
     return calls
 
 
-def preview(bitmap, path, dx, dy):
+def preview(bitmap, path, dx, dy, dot_in=0.014, ppi=400):
+    """Draw what the page should look like: each dot at its true position
+    (dx/120 in across, dy/192 in down) and roughly the size of a struck
+    period (dot_in inches across), at ppi pixels per inch."""
     from PIL import Image, ImageDraw
-    scale = 4
-    w = len(bitmap[0]) * dx * scale // 3
-    h = len(bitmap) * dy * scale * 120 // (192 * 3)
-    img = Image.new("L", (max(w, 1), max(h, 1)), 255)
+    cw, ch = dx / 120 * ppi, dy / 192 * ppi
+    rows, cols = len(bitmap), len(bitmap[0])
+    margin = round(max(cw, ch))
+    img = Image.new("L", (round(cols * cw) + 2 * margin, round(rows * ch) + 2 * margin), 255)
     d = ImageDraw.Draw(img)
-    r = max(1, scale)
+    r = dot_in * ppi / 2
     for y, row in enumerate(bitmap):
-        cy = y * dy * scale * 120 // (192 * 3)
+        cy = margin + y * ch
         for x, on in enumerate(row):
             if on:
-                cx = x * dx * scale // 3
+                cx = margin + x * cw
                 d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=0)
-    img.save(path)
+    img.save(path, dpi=(ppi, ppi))
 
 
 def send(calls, port, verbose):
@@ -152,6 +178,9 @@ def main():
     ap.add_argument("--dx", type=int, default=3, help="horizontal pixel step, 1/120 in units (default 3)")
     ap.add_argument("--dy", type=int, default=5, help="vertical pixel step, about 1/192 in units (default 5)")
     ap.add_argument("--left", type=int, default=0, help="left offset in 1/120 in units (default 0)")
+    ap.add_argument("--native", nargs="?", const=1, type=int, default=0, metavar="N",
+                    help="no resampling: one dot per image pixel (or N x N dots with --native N); "
+                         "pixels are thresholded, not dithered; --width is ignored")
     ap.add_argument("--invert", action="store_true", help="swap light and dark")
     ap.add_argument("--no-dither", action="store_true", help="plain threshold instead of dithering")
     ap.add_argument("--threshold", type=int, default=128, help="threshold for --no-dither (0-255)")
@@ -161,11 +190,11 @@ def main():
     args = ap.parse_args()
 
     bitmap = load_bitmap(args.image, args.width, args.dx, args.dy,
-                         args.threshold, args.invert, args.no_dither)
+                         args.threshold, args.invert, args.no_dither, args.native)
     dots = sum(map(sum, bitmap))
     calls = plan(bitmap, args.dx, args.dy, args.left)
     print(f"{len(bitmap[0])} x {len(bitmap)} pixels, {dots} dots, {len(calls)} calls, "
-          f"{args.width:.2f} x {len(bitmap) * args.dy / 192:.2f} in")
+          f"{len(bitmap[0]) * args.dx / 120:.2f} x {len(bitmap) * args.dy / 192:.2f} in")
     if args.preview:
         preview(bitmap, args.preview, args.dx, args.dy)
         print(f"preview written to {args.preview}")
