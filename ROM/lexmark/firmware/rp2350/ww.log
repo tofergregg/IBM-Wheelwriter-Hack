@@ -1,0 +1,1374 @@
+#H up=106s reset=power mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#P bus started: state machines resynchronized
+#H up=108s reset=power mode=drive image=2048 dump=no writes=7 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=7 rx_write=0 | pins=42102b | 1ms rises ale=877 iom=0 wr=79
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20022052 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003001c
+#H up=110s reset=power mode=drive image=2048 dump=no writes=3697 reads=0 dir=1 oe_n=0
+#X pc lookup=25 write=2 drive=7 | ring=3702 rx_write=0 | pins=4619f6 | 1ms rises ale=805 iom=10 wr=32
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200232fa write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200339d8
+log mem 80000 aa
+log mem 80001 55
+log out 0331 67
+#H up=112s reset=power mode=drive image=2048 dump=no writes=5594 reads=4324 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=5594 rx_write=0 | pins=420bf1 | 1ms rises ale=806 iom=0 wr=100
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021d90 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20035768
+#H up=114s reset=power mode=drive image=2048 dump=no writes=6221 reads=92576 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=6221 rx_write=0 | pins=468f05 | 1ms rises ale=823 iom=0 wr=84
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200213cc write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20036134
+#H up=116s reset=power mode=drive image=2048 dump=no writes=6830 reads=180952 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=6830 rx_write=0 | pins=420955 | 1ms rises ale=801 iom=0 wr=79
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002141c write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20036ab8
+#K char a
+#K char b
+#K char c
+#K char d
+#H up=118s reset=power mode=drive image=2048 dump=no writes=9739 reads=258805 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=6 | ring=1547 rx_write=0 | pins=548cb0 | 1ms rises ale=826 iom=0 wr=105
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021382 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003182c
+#K char e
+#K char f
+#H up=120s reset=power mode=drive image=2048 dump=no writes=11525 reads=342402 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=3333 rx_write=0 | pins=420a17 | 1ms rises ale=811 iom=0 wr=99
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=04002007 count=00000001 read=2002d418 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20033414
+#H up=122s reset=power mode=drive image=2048 dump=no writes=12134 reads=430760 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=3 | ring=3942 rx_write=0 | pins=468ca0 | 1ms rises ale=807 iom=0 wr=78
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021414 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20033d98
+#ERR unknown command: yhalfduplex off
+#H up=124s reset=power mode=drive image=2048 dump=no writes=12743 reads=519095 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=4551 rx_write=0 | pins=416a04 | 1ms rises ale=824 iom=0 wr=101
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021f0a write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003471c
+#OK halfduplex off
+#H up=126s reset=power mode=drive image=2048 dump=no writes=13355 reads=607435 dir=1 oe_n=0
+#X pc lookup=25 write=2 drive=8 | ring=5163 rx_write=0 | pins=41690a | 1ms rises ale=820 iom=0 wr=100
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021efe write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200350ac
+#K char a
+#K char b
+#K char c
+#H up=128s reset=power mode=drive image=2048 dump=no writes=15267 reads=689727 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=7080 rx_write=0 | pins=460000 | 1ms rises ale=801 iom=10 wr=110
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002025e write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20036ea4
+#H up=130s reset=power mode=drive image=2048 dump=no writes=16268 reads=777151 dir=0 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=8076 rx_write=0 | pins=456980 | 1ms rises ale=829 iom=0 wr=95
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021938 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20037e30
+#OK halfduplex on
+#H up=132s reset=power mode=drive image=2048 dump=no writes=16880 reads=865513 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=496 rx_write=0 | pins=468ff6 | 1ms rises ale=816 iom=0 wr=78
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d3f4 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200307c0
+#K char a
+#K char b
+#H up=134s reset=power mode=drive image=2048 dump=no writes=17511 reads=953698 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=1127 rx_write=0 | pins=416a04 | 1ms rises ale=822 iom=0 wr=101
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002015a write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003119c
+#K key space
+#K key space
+#H up=136s reset=power mode=drive image=2048 dump=no writes=18132 reads=1041889 dir=1 oe_n=0
+#X pc lookup=25 write=2 drive=7 | ring=1748 rx_write=0 | pins=468cf6 | 1ms rises ale=822 iom=0 wr=107
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002138c write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20031b50
+#K char c
+#K char d
+#K char e
+#K char f
+#K char g
+#K char h
+#H up=138s reset=power mode=drive image=2048 dump=no writes=18777 reads=1129804 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=2396 rx_write=0 | pins=420ad4 | 1ms rises ale=796 iom=3 wr=87
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=04002007 count=00000001 read=20021b40 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20032570
+#K char i
+#K char j
+#K char j
+#K char j
+#K char k
+#K char k
+#K char k
+#H up=140s reset=power mode=drive image=2048 dump=no writes=19431 reads=1217637 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=3047 rx_write=0 | pins=40c12f | 1ms rises ale=808 iom=0 wr=100
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021e30 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20032f9c
+#H up=2s reset=bus-off mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#H up=12s reset=bus-off mode=drive image=2048 dump=no writes=7693 reads=308479 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=2 | ring=7693 rx_write=0 | pins=548c06 | 1ms rises ale=794 iom=0 wr=108
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d3ce write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20037834
+#H up=14s reset=bus-off mode=drive image=2048 dump=no writes=8302 reads=396843 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=110 rx_write=0 | pins=416900 | 1ms rises ale=826 iom=0 wr=89
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002194a write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200301b8
+#H up=16s reset=bus-off mode=drive image=2048 dump=no writes=8914 reads=485212 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=722 rx_write=0 | pins=420955 | 1ms rises ale=814 iom=0 wr=81
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d3f0 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030b48
+#H up=22s reset=bus-off mode=drive image=2048 dump=no writes=10741 reads=750347 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=6 | ring=2552 rx_write=0 | pins=448f01 | 1ms rises ale=815 iom=8 wr=71
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200217f6 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200327e0
+#H up=24s reset=bus-off mode=drive image=2048 dump=no writes=11353 reads=838735 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=3161 rx_write=0 | pins=4169fc | 1ms rises ale=829 iom=0 wr=100
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=04002007 count=00000001 read=20021ee4 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20033164
+#H up=32s reset=bus-off mode=drive image=2048 dump=no writes=13792 reads=1192217 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=29 | ring=5600 rx_write=0 | pins=42012e | 1ms rises ale=811 iom=0 wr=93
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=04002007 count=00000001 read=2002196c write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20035780
+#H up=34s reset=bus-off mode=drive image=2048 dump=no writes=14401 reads=1280605 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=6209 rx_write=0 | pins=468c06 | 1ms rises ale=817 iom=0 wr=105
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d400 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20036104
+#OK halfduplex off
+#H up=36s reset=bus-off mode=drive image=2048 dump=no writes=15013 reads=1368958 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=6821 rx_write=0 | pins=4169f7 | 1ms rises ale=815 iom=0 wr=98
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021ee2 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20036a94
+#H up=38s reset=bus-off mode=drive image=2048 dump=no writes=15622 reads=1457323 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=6 | ring=7430 rx_write=0 | pins=548f82 | 1ms rises ale=817 iom=0 wr=84
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000001 read=2002d3f0 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20037418
+#P bus stopped (typewriter off): rebooting to reset USB
+#H up=2s reset=bus-off mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#P bus started: state machines resynchronized
+#H up=4s reset=bus-off mode=drive image=2048 dump=no writes=2666 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=2671 rx_write=0 | pins=541794 | 1ms rises ale=814 iom=10 wr=32
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20022f1a write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200329bc
+log mem 80000 aa
+log mem 80001 55
+#H up=6s reset=bus-off mode=drive image=2048 dump=no writes=5386 reads=43 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=5387 rx_write=0 | pins=476c5e | 1ms rises ale=816 iom=2 wr=3
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200227b4 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003542c
+log out 0331 67
+#H up=8s reset=bus-off mode=drive image=2048 dump=no writes=6088 reads=75876 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=6088 rx_write=0 | pins=468fa8 | 1ms rises ale=803 iom=0 wr=90
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d3c4 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20035f20
+#OK halfduplex off
+#H up=10s reset=bus-off mode=drive image=2048 dump=no writes=6697 reads=164245 dir=0 oe_n=0
+#X pc lookup=31 write=15 drive=15 | ring=6697 rx_write=0 | pins=4169f0 | 1ms rises ale=823 iom=0 wr=97
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021958 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200368a4
+#K char a
+#K char b
+#H up=12s reset=bus-off mode=drive image=2048 dump=no writes=7847 reads=249904 dir=1 oe_n=0
+#X pc lookup=31 write=11 drive=2 | ring=7850 rx_write=0 | pins=436b9b | 1ms rises ale=790 iom=8 wr=124
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d5a2 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20037aa8
+#K char c
+#H up=14s reset=bus-off mode=drive image=2048 dump=no writes=9622 reads=333952 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=1430 rx_write=0 | pins=420c91 | 1ms rises ale=806 iom=0 wr=101
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021efc write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20031658
+#OK halfduplex on
+#H up=16s reset=bus-off mode=drive image=2048 dump=no writes=10231 reads=422310 dir=1 oe_n=0
+#X pc lookup=28 write=6 drive=12 | ring=2039 rx_write=0 | pins=468f11 | 1ms rises ale=831 iom=0 wr=87
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002196e write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20031fdc
+#K char a
+#K char b
+#K char c
+#H up=18s reset=bus-off mode=drive image=2048 dump=no writes=10858 reads=510456 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=2669 rx_write=0 | pins=4169f9 | 1ms rises ale=798 iom=10 wr=90
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002df8a write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200329b4
+#H up=20s reset=bus-off mode=drive image=2048 dump=no writes=11470 reads=598823 dir=1 oe_n=0
+#X pc lookup=28 write=6 drive=12 | ring=3278 rx_write=0 | pins=468e2a | 1ms rises ale=813 iom=0 wr=103
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d3b8 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20033338
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#K char .
+#H up=22s reset=bus-off mode=drive image=2048 dump=no writes=16241 reads=693851 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=8049 rx_write=0 | pins=4209ea | 1ms rises ale=810 iom=0 wr=97
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200219d6 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20037dc4
+#K char b
+#K char b
+#K char b
+#H up=24s reset=bus-off mode=drive image=2048 dump=no writes=16868 reads=781974 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=486 rx_write=0 | pins=46120c | 1ms rises ale=800 iom=7 wr=90
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200226d6 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003079c
+#H up=26s reset=bus-off mode=drive image=2048 dump=no writes=17480 reads=870348 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=1096 rx_write=0 | pins=441505 | 1ms rises ale=819 iom=0 wr=97
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021918 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20031120
+#H up=28s reset=bus-off mode=drive image=2048 dump=no writes=18089 reads=958692 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=3 | ring=1705 rx_write=0 | pins=476f00 | 1ms rises ale=819 iom=0 wr=104
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200201ec write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20031aa4
+#H up=30s reset=bus-off mode=drive image=2048 dump=no writes=18698 reads=1047066 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=2314 rx_write=0 | pins=4600de | 1ms rises ale=822 iom=0 wr=96
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021b46 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20032430
+#H up=32s reset=bus-off mode=drive image=2048 dump=no writes=20402 reads=1105843 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=4018 rx_write=0 | pins=0000f7 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002ddee write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20033ec8
+#P bus stopped (typewriter off): rebooting to reset USB
+#H up=2s reset=bus-off mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#H up=2s reset=bus-off mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#H up=4s reset=bus-off mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#H up=6s reset=bus-off mode=drive image=2048 dump=no writes=0 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=0 rx_write=0 | pins=000000 | 1ms rises ale=0 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20020000 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20030000
+#P bus started: state machines resynchronized
+#H up=8s reset=bus-off mode=drive image=2048 dump=no writes=7 reads=0 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=7 | ring=7 rx_write=0 | pins=42102b | 1ms rises ale=876 iom=0 wr=80
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002206a write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=2003001c
+#H up=10s reset=bus-off mode=drive image=2048 dump=no writes=2341 reads=0 dir=1 oe_n=0
+#X pc lookup=25 write=2 drive=7 | ring=2351 rx_write=0 | pins=461774 | 1ms rises ale=812 iom=22 wr=66
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20022f24 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200324bc
+log mem 80000 aa
+log mem 80001 55
+#H up=12s reset=bus-off mode=drive image=2048 dump=no writes=5678 reads=43 dir=1 oe_n=0
+#X pc lookup=31 write=21 drive=2 | ring=5678 rx_write=0 | pins=441320 | 1ms rises ale=798 iom=0 wr=0
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=200227be write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200358b8
+log out 0331 67
+#H up=14s reset=bus-off mode=drive image=2048 dump=no writes=6395 reads=61307 dir=1 oe_n=0
+#X pc lookup=28 write=6 drive=12 | ring=6398 rx_write=0 | pins=548ef6 | 1ms rises ale=807 iom=8 wr=88
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002d3ee write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200363f8
+#H up=16s reset=bus-off mode=drive image=2048 dump=no writes=7007 reads=149669 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=7007 rx_write=0 | pins=4600b8 | 1ms rises ale=818 iom=0 wr=99
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021906 write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20036d7c
+#OK halfduplex on
+#K char a
+#H up=18s reset=bus-off mode=drive image=2048 dump=no writes=7622 reads=237972 dir=1 oe_n=0
+#X pc lookup=24 write=1 drive=6 | ring=7622 rx_write=0 | pins=420be9 | 1ms rises ale=802 iom=0 wr=103
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=20021d6c write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=20037718
+#K char b
+#K char c
+#H up=20s reset=bus-off mode=drive image=2048 dump=no writes=8243 reads=326217 dir=1 oe_n=0
+#X pc lookup=31 write=1 drive=3 | ring=54 rx_write=0 | pins=468e0f | 1ms rises ale=806 iom=10 wr=83
+#X dma addr ch=0 ctrl=0428000b count=ffffffff read=50400020 write=5000007c
+#X dma data ch=1 ctrl=00002007 count=00000000 read=2002015c write=50200010
+#X dma ring ch=2 ctrl=042a5f49 count=ffffffff read=50400024 write=200300d8

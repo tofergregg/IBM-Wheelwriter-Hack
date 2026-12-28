@@ -1,0 +1,10 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/build-rpc/pico-sdk/src/rp2350/boot_stage2/bs2_default_padded.S
+

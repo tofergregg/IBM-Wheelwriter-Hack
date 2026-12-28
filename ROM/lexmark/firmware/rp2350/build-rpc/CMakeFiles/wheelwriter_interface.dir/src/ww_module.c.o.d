@@ -1,0 +1,26 @@
+CMakeFiles/wheelwriter_interface.dir/src/ww_module.c.o: \
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_module.c \
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_module.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/lib/gcc/arm-none-eabi/15.2.1/include/stdbool.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/lib/gcc/arm-none-eabi/15.2.1/include/stddef.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/lib/gcc/arm-none-eabi/15.2.1/include/stdint.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/stdint.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/machine/_default_types.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/features.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/_newlib_version.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/_intsup.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/_stdint.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/string.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/_ansi.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/newlib.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/config.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/machine/ieeefp.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/reent.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/_ansi.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/cdefs.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/_types.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/machine/_types.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/lock.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/_locale.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/strings.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/string.h

@@ -20,3 +20,6 @@ DerivedData
 Pods
 *~
 *.pyc
+ROM/lexmark/logic-analyzer-captures/
+reverse_engineering/DSView/
+ROM/lexmark/mac/WheelwriterWriter/.build

@@ -1,0 +1,3 @@
+This is a line of text.P3This is a line of text.
+The above lines should have printed twice but the
+second line should have been 3 "pixels" lower.

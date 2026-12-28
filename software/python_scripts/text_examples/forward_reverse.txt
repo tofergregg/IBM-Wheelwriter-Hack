@@ -1,0 +1,13 @@
+this text should be printed forwards
+this text should be printed in reverse
+forwards
+reverse
+
+also forwards, because we are closer to the beginning
+now this should be backwards
+this is forwards
+but this is reverse and is a longer line
+if the print head is more than half way across
+it should print in reverse, otherwise
+it should print forwards.
+
