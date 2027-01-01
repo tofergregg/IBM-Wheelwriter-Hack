@@ -8,6 +8,8 @@
  *   regions SSSS:PPPP[,SSSS:PPPP...]   set the dump module's region list
  *                                      (hex segment : hex paragraphs)
  *   status                             one-line status report
+ *   (and, with the rpc module, the commands in handle_command, including
+ *   usbkbd off|full|half: the typewriter as a USB keyboard)
  *
  * Lines starting with '#' or 'D ' are protocol (see ww_dump.h); lines
  * starting with "log " report other writes to the window or to ports
@@ -28,6 +30,7 @@
 #include "ww_pins.h"
 #include "ww_lpt.h"
 #include "ww_rpc.h"
+#include "ww_usbkbd.h"
 
 #define STALL_ABOVE   (WW_WRITE_RING_ENTRIES / 4)
 #define RESUME_BELOW  (WW_WRITE_RING_ENTRIES / 16)
@@ -220,12 +223,25 @@ static void handle_command(char *line) {
     } else if (strncmp(line, "halfduplex", 10) == 0 && (line[10] == 0 || line[10] == ' ')) {
         /* halfduplex on|off: keys are reported (#K) but the typewriter does
          * not act on them. The rpc module reads bit 0 of 8000:7E70. */
-        static bool half;
-        if (line[10] == ' ') {
-            half = strcmp(line + 11, "on") == 0;
-            ww_bus_poke_rom(0x7E70, half ? 1 : 0);
+        if (line[10] == ' ')
+            ww_rpc_set_halfduplex(strcmp(line + 11, "on") == 0);
+        printf("#OK halfduplex %s%s\n", ww_rpc_halfduplex() ? "on" : "off",
+               ww_rpc_kbd_mode() != WW_KBD_OFF ? " (usbkbd mode overrides it)" : "");
+    } else if (strncmp(line, "usbkbd", 6) == 0 && (line[6] == 0 || line[6] == ' ')) {
+        /* usbkbd off|full|half: type the typewriter's keys into the computer
+         * as a USB keyboard (also Code+3 / Code+2 on the typewriter). */
+        /* usbkbd code cmd|ctrl: what Code+key sends (Command or Control). */
+        if (line[6] == ' ') {
+            const char *a = line + 7;
+            if (strcmp(a, "full") == 0) ww_rpc_set_kbd_mode(WW_KBD_FULL);
+            else if (strcmp(a, "half") == 0) ww_rpc_set_kbd_mode(WW_KBD_HALF);
+            else if (strcmp(a, "off") == 0) ww_rpc_set_kbd_mode(WW_KBD_OFF);
+            else if (strcmp(a, "code cmd") == 0) ww_rpc_set_code_ctrl(false);
+            else if (strcmp(a, "code ctrl") == 0) ww_rpc_set_code_ctrl(true);
+            else { printf("#ERR usage: usbkbd [off|full|half|code cmd|code ctrl]\n"); return; }
         }
-        printf("#OK halfduplex %s\n", half ? "on" : "off");
+        printf("#OK usbkbd %s code=%s host=%s\n", ww_rpc_kbd_mode_name(ww_rpc_kbd_mode()),
+               ww_rpc_code_ctrl() ? "ctrl" : "cmd", ww_usbkbd_connected() ? "yes" : "no");
     } else if (strncmp(line, "rtladj ", 7) == 0) {
         ww_rpc_set_rtl_adjust((int16_t)strtol(line + 7, NULL, 10));
         printf("#OK rtladj %d units\n", (int)ww_rpc_rtl_adjust());
@@ -339,10 +355,10 @@ int main(void) {
         }
     }
     ww_bus_load_rom(image, image_len);
-    /* The window beyond the image reads FFh, and the rpc module treats bit 0
-     * of 8000:7E70 as "swallow keys". Start in full duplex. */
+    /* The window beyond the image reads FFh: write the rpc module's duplex
+     * byte (start in full duplex) and its hotkey table. */
     if (image_is_rpc)
-        ww_bus_poke_rom(0x7E70, 0x00);
+        ww_rpc_init_window();
     if (!image_is_dump)
         ww_lpt_init(WW_IRQ_PIN);
 
@@ -367,6 +383,7 @@ int main(void) {
         ww_lpt_poll();
         if (image_is_rpc)
             ww_rpc_poll();
+        ww_usbkbd_poll();
         watchdog_update();
         if (time_reached(next_bus_check)) {
             /* Every 10 ms until the bus starts, so we resync well before the

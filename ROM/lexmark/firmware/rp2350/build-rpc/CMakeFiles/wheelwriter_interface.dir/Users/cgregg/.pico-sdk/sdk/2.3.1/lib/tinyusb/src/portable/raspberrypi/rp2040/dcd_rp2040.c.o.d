@@ -2,9 +2,8 @@ CMakeFiles/wheelwriter_interface.dir/Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyus
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/portable/raspberrypi/rp2040/dcd_rp2040.c \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/tusb_option.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_compiler.h \
- /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_stdio_usb/include/tusb_config.h \
- /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_stdio_usb/include/pico/stdio_usb.h \
- /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_stdio/include/pico/stdio.h \
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/tusb_config.h \
+ /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_mcu.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/common/pico_base_headers/include/pico.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/common/pico_base_headers/include/pico/types.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/common/pico_base_headers/include/pico/assert.h \
@@ -38,8 +37,6 @@ CMakeFiles/wheelwriter_interface.dir/Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyus
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2350/hardware_regs/include/hardware/regs/addressmap.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2350/hardware_regs/include/hardware/regs/sio.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/common/pico_base_headers/include/pico/error.h \
- /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/lib/gcc/arm-none-eabi/15.2.1/include/stdarg.h \
- /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_mcu.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/hardware_sync/include/hardware/sync.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/hardware_base/include/hardware/address_mapped.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2350/hardware_structs/include/hardware/structs/accessctrl.h \
@@ -58,6 +55,7 @@ CMakeFiles/wheelwriter_interface.dir/Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyus
  /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/strings.h \
  /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/string.h \
  /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/stdio.h \
+ /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/lib/gcc/arm-none-eabi/15.2.1/include/stdarg.h \
  /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/stdio.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_compiler.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_verify.h \

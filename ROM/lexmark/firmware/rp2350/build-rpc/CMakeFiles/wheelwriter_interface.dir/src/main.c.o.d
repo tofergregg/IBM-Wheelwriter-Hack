@@ -92,4 +92,5 @@ CMakeFiles/wheelwriter_interface.dir/src/main.c.o: \
  /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_module.h \
  /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_pins.h \
  /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_lpt.h \
- /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_rpc.h
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_rpc.h \
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_usbkbd.h

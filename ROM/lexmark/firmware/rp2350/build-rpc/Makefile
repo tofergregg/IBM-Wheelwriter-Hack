@@ -2287,6 +2287,54 @@ src/ww_rpc.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_rpc.c.s
 .PHONY : src/ww_rpc.c.s
 
+src/ww_usb_descriptors.o: src/ww_usb_descriptors.c.o
+.PHONY : src/ww_usb_descriptors.o
+
+# target to build an object file
+src/ww_usb_descriptors.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_usb_descriptors.c.o
+.PHONY : src/ww_usb_descriptors.c.o
+
+src/ww_usb_descriptors.i: src/ww_usb_descriptors.c.i
+.PHONY : src/ww_usb_descriptors.i
+
+# target to preprocess a source file
+src/ww_usb_descriptors.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_usb_descriptors.c.i
+.PHONY : src/ww_usb_descriptors.c.i
+
+src/ww_usb_descriptors.s: src/ww_usb_descriptors.c.s
+.PHONY : src/ww_usb_descriptors.s
+
+# target to generate assembly for a file
+src/ww_usb_descriptors.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_usb_descriptors.c.s
+.PHONY : src/ww_usb_descriptors.c.s
+
+src/ww_usbkbd.o: src/ww_usbkbd.c.o
+.PHONY : src/ww_usbkbd.o
+
+# target to build an object file
+src/ww_usbkbd.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_usbkbd.c.o
+.PHONY : src/ww_usbkbd.c.o
+
+src/ww_usbkbd.i: src/ww_usbkbd.c.i
+.PHONY : src/ww_usbkbd.i
+
+# target to preprocess a source file
+src/ww_usbkbd.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_usbkbd.c.i
+.PHONY : src/ww_usbkbd.c.i
+
+src/ww_usbkbd.s: src/ww_usbkbd.c.s
+.PHONY : src/ww_usbkbd.s
+
+# target to generate assembly for a file
+src/ww_usbkbd.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/wheelwriter_interface.dir/build.make CMakeFiles/wheelwriter_interface.dir/src/ww_usbkbd.c.s
+.PHONY : src/ww_usbkbd.c.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -2562,6 +2610,12 @@ help:
 	@echo "... src/ww_rpc.o"
 	@echo "... src/ww_rpc.i"
 	@echo "... src/ww_rpc.s"
+	@echo "... src/ww_usb_descriptors.o"
+	@echo "... src/ww_usb_descriptors.i"
+	@echo "... src/ww_usb_descriptors.s"
+	@echo "... src/ww_usbkbd.o"
+	@echo "... src/ww_usbkbd.i"
+	@echo "... src/ww_usbkbd.s"
 .PHONY : help
 
 

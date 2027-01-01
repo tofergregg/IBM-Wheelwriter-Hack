@@ -39,6 +39,31 @@ uint8_t ww_rpc_pitch(void);
 void ww_rpc_set_rtl_adjust(int16_t units);
 int16_t ww_rpc_rtl_adjust(void);
 
+/* Half duplex (the serial "halfduplex" command): keys are reported but the
+ * typewriter does not act on them. */
+void ww_rpc_set_halfduplex(bool on);
+bool ww_rpc_halfduplex(void);
+
+/* USB keyboard mode: typewriter keys are also typed into the computer over
+ * USB. Code+3 turns on full duplex (the typewriter types too) and Code+2 half
+ * duplex (it does not); the same combination again turns the mode off. In
+ * the mode, Code+key is Command+key, Code+7/8/9 latch Control/Option/Command
+ * for the next key, Code+0 makes the next key an F-key, and the typewriter's
+ * nine non-ASCII characters stand in for { } < > \ | ` ~ ^ (see ww_rpc.c). */
+typedef enum { WW_KBD_OFF, WW_KBD_FULL, WW_KBD_HALF } ww_kbd_mode_t;
+void ww_rpc_set_kbd_mode(ww_kbd_mode_t m);
+ww_kbd_mode_t ww_rpc_kbd_mode(void);
+const char *ww_rpc_kbd_mode_name(ww_kbd_mode_t m);
+
+/* What Code+key sends in USB keyboard mode: Command+key (the default, for a
+ * Mac) or Control+key (Linux, Windows, terminals). */
+void ww_rpc_set_code_ctrl(bool ctrl);
+bool ww_rpc_code_ctrl(void);
+
+/* Write the duplex byte and the hotkey table into the served image. Call once
+ * after loading the rpc image. */
+void ww_rpc_init_window(void);
+
 /* Call for every write the 8088 makes inside the window. */
 void ww_rpc_window_write(uint32_t offset, uint8_t data);
 

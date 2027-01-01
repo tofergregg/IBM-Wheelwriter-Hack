@@ -57,8 +57,7 @@ CMakeFiles/wheelwriter_interface.dir/Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_co
  /Users/cgregg/.pico-sdk/toolchain/15_2_Rel1/arm-none-eabi/include/sys/stdio.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/tusb_option.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_compiler.h \
- /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_stdio_usb/include/tusb_config.h \
- /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_stdio_usb/include/pico/stdio_usb.h \
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/tusb_config.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_mcu.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_compiler.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_verify.h \
@@ -87,5 +86,7 @@ CMakeFiles/wheelwriter_interface.dir/Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2_co
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/osal/osal.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/common/tusb_fifo.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/device/usbd.h \
+ /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/class/hid/hid_device.h \
+ /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/class/hid/hid.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/class/cdc/cdc_device.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/lib/tinyusb/src/class/cdc/cdc.h

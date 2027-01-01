@@ -133,3 +133,31 @@ assert ax == 0x2000 and ds == 0x0600 and sp == 0x7000, hex(ax)
 assert win_writes == [(0x7E60, 0x81), (0x7E61, 0x28), (0x7E62, 0x11), (0x7E63, 0x9C)], win_writes
 mu.mem_write(0x80000 + 0x7E70, b'\x00')
 print('PASS: keyboard hook reports keys, passes everything through, swallows in half-duplex')
+
+# Hotkeys: (AL, key code) pairs at 7E71 are always swallowed, even in full
+# duplex. The fake handler returns BX=9C11h: BH=9Ch, key code 1Ch.
+def key_through(key, table):
+    mu.mem_write(0x80000 + 0x7E71, bytes(table))
+    mu.mem_write(0x11100, struct.pack('<H', key)); win_writes.clear()
+    ax, bx, ds, sp, fl = int4a(0)
+    assert (bx, ds, sp) == (0x9C11, 0x0600, 0x7000) and fl & 1
+    assert win_writes == [(0x7E60, key & 0xFF), (0x7E61, key >> 8), (0x7E62, 0x11), (0x7E63, 0x9C)], win_writes
+    return ax
+blank = [0xFF] * 8
+assert key_through(0x001B, blank) == 0x001B
+assert key_through(0x001B, [0x1B, 0x01, 0x1B, 0x1C] + [0xFF] * 4) == 0x2000      # second entry
+assert key_through(0x001B, [0xFF] * 6 + [0x1B, 0x1C]) == 0x2000                   # last entry
+assert key_through(0x001B, [0x1B, 0x01, 0x1B, 0x09] + [0xFF] * 4) == 0x001B       # other keys
+assert key_through(0x0081, [0x1B, 0x1C] + [0xFF] * 6) == 0x0081                   # same key, not Code
+assert key_through(0x2081, [0x81, 0x1C] + [0xFF] * 6) == 0x2000                   # AH ignored
+print('PASS: hotkeys swallowed in full duplex; other keys pass')
+
+# Bit 1 of 7E70 (USB keyboard mode): every Code combination is swallowed,
+# other keys still pass.
+mu.mem_write(0x80000 + 0x7E70, b'\x02')
+assert key_through(0x001B, blank) == 0x2000
+assert key_through(0x0081, blank) == 0x0081
+assert key_through(0x2040, blank) == 0x2040
+mu.mem_write(0x80000 + 0x7E70, b'\x00')
+assert key_through(0x001B, blank) == 0x001B
+print('PASS: Code combinations swallowed in USB keyboard mode')

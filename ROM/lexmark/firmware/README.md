@@ -104,6 +104,19 @@ Flash `build/wheelwriter_interface.uf2` by holding BOOT while plugging in
 USB and copying the file to the drive that appears. The log is on the USB
 serial port (`screen /dev/tty.usbmodem* 115200`).
 
+No button needed once the board is running this firmware: opening its
+serial port at 1200 baud reboots it into the bootloader, and the drive
+appears. Close `wwterm` (or anything else using the port) first:
+
+```
+stty -f /dev/cu.usbmodem* 1200        # macOS
+stty -F /dev/ttyACM0 1200             # Linux
+```
+
+`picotool load -f -x wheelwriter_interface.uf2` does the same in one step
+(reboot, flash, run). The BOOT button is only needed for a board with no
+firmware, or one that has crashed so badly USB no longer answers.
+
 IBM's option ROM is copyrighted: keep the image file out of the repository.
 
 ## Bring-up checklist
@@ -152,6 +165,79 @@ an 8086 emulator, called the way the boot ROM calls it, its window writes
 through the RP2350's parser (`ww_dump.c`, compiled for the host) and then
 `wwdump.py --replay`, and compares every dumped byte with the emulated
 memory. It also tests a rewritten region list and stuck flow control.
+
+## USB keyboard mode (rpc module)
+
+With the rpc module served (`-DWW_ROM_IMAGE=rpc`), the board can also act as
+a USB keyboard: it enumerates as a composite device, the usual serial console
+plus a "Wheelwriter Keyboard" (HID boot keyboard), and types each key you
+press on the typewriter into whatever computer it is plugged into.
+
+| On the typewriter | Mode |
+|---|---|
+| Code+3 | USB keyboard, full duplex: the typewriter types on paper too |
+| Code+2 | USB keyboard, half duplex: only the computer gets the keys |
+| the same combination again | back to normal |
+
+Code+3 and Code+2 switch directly between the two. The serial command
+`usbkbd off|full|half` does the same, and `usbkbd` alone reports the mode.
+Each change is reported as `#M usbkbd full` (or `half`, `off`); `#K` lines
+are still printed for every key. Turning the mode off restores whatever
+`halfduplex` was set to.
+
+Code+1 is left to the typewriter: it turns its own Spell Check on and off.
+Spell Check beeps at misspelled words in full duplex, because the typewriter
+sees the keys; turn it off with Code+1 before Code+3, or use half duplex.
+(In keyboard mode Code+1 goes to the computer as Command+1.)
+
+How it works: the rpc module swallows the keys listed in a small hotkey table
+at `8000:7E71` (four AL, key-code pairs, written by the board at start-up), so
+the typewriter never acts on Code+3 and Code+2 itself. Half duplex is the
+existing swallow bit at `8000:7E70`; bit 1 there, set in keyboard mode,
+swallows every Code combination. On the RP2350, `ww_rpc.c` maps keys to
+USB key codes and `ww_usbkbd.c` sends them from TinyUSB's own task.
+
+Keys map to a US layout. Characters go through as typed (Shift applied by
+the typewriter); Return = Enter, Tab = Tab, Correct and Backspace =
+Backspace, arrows = arrows.
+
+The typewriter lacks nine ASCII characters and has nine of its own, so its
+own stand in for them, paired on one key the way they are on a Mac keyboard:
+
+| Typewriter key (plain / Shift) | Types |
+|---|---|
+| ½ / ¼ | `{` / `}` |
+| ² / ³ | `<` / `>` |
+| § / ¶ | `\` / `\|` |
+| ± / ° | `` ` `` / `~` |
+| ¢ (Shift+6) | `^` |
+
+In keyboard mode the Code key belongs to the computer (the rpc module
+swallows every Code combination, so the typewriter runs none of its own Code
+functions):
+
+| On the typewriter | Sends |
+|---|---|
+| Code+letter or other key | Command+key (Shift too if held). `usbkbd code ctrl` makes it Control+key (Linux, Windows, terminals); `usbkbd code cmd` switches back |
+| Code+7, Code+8, Code+9 | Control, Option, Command for the next key; they stack, and pressing one again cancels it |
+| Code+0, then 1-9, 0, -, = | F1-F12 |
+| Code+Correct | Escape |
+| Code+Backspace | forward Delete |
+| Code+Left, Right, Up, Down | Home, End, Page Up, Page Down |
+
+Each latch change is reported as `#M usbkbd next: option command` (or
+`(none)`). A Mac's fn key is handled inside the keyboard, so instead of fn
+the board sends the keys fn would produce.
+
+Notes:
+- The USB serial port keeps its name, so the host tools find it as before.
+- The first time it is plugged in, macOS may open Keyboard Setup Assistant to
+  identify the new keyboard; choose ANSI (or just close it).
+- Don't use Wheelwriter Writer's "Typewriter keys" capture at the same time
+  as this mode in that app, or each key arrives twice.
+- Bluetooth: the RP2350B-Plus-W has a CYW43439 radio (GPIO36-39, clear of the
+  bus pins), so a Bluetooth keyboard transport can sit beside `ww_usbkbd.c`
+  later.
 
 ## Open questions
 

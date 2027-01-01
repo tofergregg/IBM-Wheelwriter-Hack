@@ -55,4 +55,5 @@ CMakeFiles/wheelwriter_interface.dir/src/ww_rpc.c.o: \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2350/hardware_regs/include/hardware/regs/timer.h \
  /Users/cgregg/.pico-sdk/sdk/2.3.1/src/rp2350/hardware_regs/include/hardware/regs/intctrl.h \
  /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_bus.h \
- /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_lpt.h
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_lpt.h \
+ /Users/cgregg/GoogleDriveCG/Stanford/Wheelwriter/ROM/lexmark/firmware/rp2350/src/ww_usbkbd.h

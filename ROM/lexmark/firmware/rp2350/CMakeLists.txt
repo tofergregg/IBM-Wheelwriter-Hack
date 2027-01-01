@@ -72,6 +72,8 @@ add_executable(wheelwriter_interface
     src/ww_module.c
     src/ww_lpt.c
     src/ww_rpc.c
+    src/ww_usbkbd.c
+    src/ww_usb_descriptors.c
     ${GEN_DIR}/rom_image.c
     ${GEN_DIR}/rom_image.h)
 
@@ -91,13 +93,25 @@ endif()
 
 target_link_libraries(wheelwriter_interface
     pico_stdlib
+    tinyusb_device
     hardware_pio
     hardware_dma
     hardware_watchdog
     pico_multicore)
 
 # Console on USB CDC; UART pins are bus pins on this board.
+# USB is a composite device: the CDC console plus a HID keyboard (usbkbd), so
+# the firmware supplies TinyUSB's configuration and descriptors (src/
+# tusb_config.h, src/ww_usb_descriptors.c). The SDK still runs TinyUSB in the
+# background and keeps picotool reset working, as it does for plain stdio.
 pico_enable_stdio_usb(wheelwriter_interface 1)
+target_compile_definitions(wheelwriter_interface PRIVATE
+    PICO_STDIO_USB_ENABLE_TINYUSB_INIT=1
+    PICO_STDIO_USB_ENABLE_IRQ_BACKGROUND_TASK=1
+    PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=1
+    PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE=1
+    PICO_STDIO_USB_RESET_INTERFACE_SUPPORT_MS_OS_20_DESCRIPTOR=1
+    PICO_USB_RESET_MS_OS_20_DESCRIPTOR_ITF=2)
 pico_enable_stdio_uart(wheelwriter_interface 0)
 
 pico_add_extra_outputs(wheelwriter_interface)
